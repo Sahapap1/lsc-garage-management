@@ -4,13 +4,13 @@ export default function Header() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 bg-white px-6 py-4 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3 pl-12 lg:pl-0">
-        <div className="flex max-w-md flex-1 items-center gap-2 rounded-xl bg-neutral-100 px-4 py-2.5">
+        {/* <div className="flex max-w-md flex-1 items-center gap-2 rounded-xl bg-neutral-100 px-4 py-2.5">
           <Search size={17} className="text-neutral-400" />
           <input
             placeholder="Search vehicles, repair orders..."
             className="w-full bg-transparent text-sm outline-none"
           />
-        </div>
+        </div> */}
       </div>
 
       <div className="flex items-center gap-4">

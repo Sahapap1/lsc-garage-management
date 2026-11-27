@@ -1,18 +1,36 @@
-
 import {
-  LayoutDashboard, CarFront, ClipboardList,
-  Users, Wrench, Settings, Bell, Search,
-  Plus, ArrowUpRight, Clock, CheckCircle2,
-  AlertCircle, MoreHorizontal, Menu, CalendarDays
+  LayoutDashboard,
+  CarFront,
+  ClipboardList,
+  Users,
+  Wrench,
+  Settings,
+  Bell,
+  Search,
+  Plus,
+  ArrowUpRight,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  MoreHorizontal,
+  Menu,
+  CalendarDays,
 } from "lucide-react";
 
 import {
-  ResponsiveContainer, AreaChart, Area,
-  XAxis, Tooltip, CartesianGrid,
-  PieChart, Pie, Cell
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  Tooltip,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
 } from "recharts";
 
-import Header from './components/layout/Header'
+import Header from "./components/layout/Header";
+import Sidebar from "./components/layout/Sidebar";
 
 import { useState } from "react";
 
@@ -44,7 +62,7 @@ const vehicles: Vehicle[] = [
     owner: "Somchai",
     status: "Inspecting",
     mechanic: "John",
-    receivedAt: "09:00 AM"
+    receivedAt: "09:00 AM",
   },
   {
     id: "LSC-002",
@@ -53,7 +71,7 @@ const vehicles: Vehicle[] = [
     owner: "Sarah",
     status: "In Progress",
     mechanic: "Mike",
-    receivedAt: "10:30 AM"
+    receivedAt: "10:30 AM",
   },
   {
     id: "LSC-003",
@@ -62,7 +80,7 @@ const vehicles: Vehicle[] = [
     owner: "Robert",
     status: "Waiting Parts",
     mechanic: "Alex",
-    receivedAt: "11:00 AM"
+    receivedAt: "11:00 AM",
   },
   {
     id: "LSC-004",
@@ -71,8 +89,8 @@ const vehicles: Vehicle[] = [
     owner: "David",
     status: "Completed",
     mechanic: "John",
-    receivedAt: "08:30 AM"
-  }
+    receivedAt: "08:30 AM",
+  },
 ];
 
 const chartData = [
@@ -82,106 +100,16 @@ const chartData = [
   { day: "Thu", repairs: 6 },
   { day: "Fri", repairs: 4 },
   { day: "Sat", repairs: 3 },
-  { day: "Sun", repairs: 1 }
+  { day: "Sun", repairs: 1 },
 ];
 
 const statusData = [
   { name: "In Progress", value: 6, color: "#F97316" },
   { name: "Inspecting", value: 3, color: "#3B82F6" },
-  { name: "Completed", value: 3, color: "#22C55E" }
+  { name: "Completed", value: 3, color: "#22C55E" },
 ];
 
 // ---------- Reusable Components ----------
-
-function Sidebar() {
-  const [active, setActive] = useState("Dashboard");
-  const [open, setOpen] = useState(false);
-
-  const menu = [
-    { name: "Dashboard", icon: LayoutDashboard },
-    { name: "Vehicles", icon: CarFront },
-    { name: "Repair Orders", icon: ClipboardList },
-    { name: "Customers", icon: Users },
-    { name: "Mechanics", icon: Wrench },
-    { name: "Settings", icon: Settings }
-  ];
-
-  return (
-    <>
-      <button
-        onClick={() => setOpen(!open)}
-        className="fixed left-4 top-4 z-50 rounded-lg bg-neutral-900 p-2 text-white lg:hidden"
-      >
-        <Menu size={20} />
-      </button>
-
-      <aside className={`
-        fixed inset-y-0 left-0 z-40 flex w-64 flex-col
-        bg-[#171717] p-5 text-white transition-transform
-        lg:static lg:translate-x-0
-        ${open ? "translate-x-0" : "-translate-x-full"}
-      `}>
-        <div className="mb-10 flex items-center gap-3">
-          <div className="rounded-lg bg-orange-500 p-2">
-            <Wrench size={22} />
-          </div>
-          <div>
-            <h1 className="font-bold tracking-wide">
-              LOS SANTOS
-            </h1>
-            <p className="text-xs tracking-[3px] text-orange-400">
-              CUSTOMS
-            </p>
-          </div>
-        </div>
-
-        <p className="mb-3 text-xs text-neutral-500">
-          WORKSPACE
-        </p>
-
-        <nav className="space-y-2">
-          {menu.map((item) => {
-            const Icon = item.icon;
-            const selected = active === item.name;
-
-            return (
-              <button
-                key={item.name}
-                onClick={() => {
-                  setActive(item.name);
-                  setOpen(false);
-                }}
-                className={`
-                  flex w-full items-center gap-3 rounded-xl
-                  px-3 py-3 text-sm transition
-                  ${selected
-                    ? "bg-orange-500 text-white"
-                    : "text-neutral-400 hover:bg-neutral-800 hover:text-white"}
-                `}
-              >
-                <Icon size={18} />
-                {item.name}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto rounded-xl bg-neutral-800 p-4">
-          <Wrench className="mb-3 text-orange-400" />
-          <p className="text-sm font-semibold">LSC Garage</p>
-          <p className="mt-1 text-xs text-neutral-400">
-            Garage Management System
-          </p>
-          <p className="mt-4 text-xs text-orange-400">
-            OWNER ACCOUNT
-          </p>
-        </div>
-      </aside>
-    </>
-  );
-}
-
-
 
 function PageHeader() {
   return (
@@ -212,7 +140,11 @@ type StatCardProps = {
 };
 
 function StatCard({
-  title, value, subtitle, icon: Icon, color
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  color,
 }: StatCardProps) {
   return (
     <div className="rounded-2xl border border-neutral-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
@@ -227,9 +159,7 @@ function StatCard({
       </div>
 
       <p className="mt-5 text-sm text-neutral-500">{title}</p>
-      <h3 className="mt-1 text-3xl font-bold text-neutral-900">
-        {value}
-      </h3>
+      <h3 className="mt-1 text-3xl font-bold text-neutral-900">{value}</h3>
       <p className="mt-2 text-xs text-neutral-400">{subtitle}</p>
     </div>
   );
@@ -240,11 +170,13 @@ function StatusBadge({ status }: { status: RepairStatus }) {
     Inspecting: "bg-blue-50 text-blue-600",
     "In Progress": "bg-orange-50 text-orange-600",
     "Waiting Parts": "bg-yellow-50 text-yellow-700",
-    Completed: "bg-green-50 text-green-600"
+    Completed: "bg-green-50 text-green-600",
   };
 
   return (
-    <span className={`rounded-full px-3 py-1.5 text-xs font-medium ${styles[status]}`}>
+    <span
+      className={`rounded-full px-3 py-1.5 text-xs font-medium ${styles[status]}`}
+    >
       {status}
     </span>
   );
@@ -258,9 +190,7 @@ function RepairChart() {
           <h3 className="font-semibold text-neutral-900">
             Repair Activity Overview
           </h3>
-          <p className="text-xs text-neutral-400">
-            Repair orders this week
-          </p>
+          <p className="text-xs text-neutral-400">Repair orders this week</p>
         </div>
         <button className="flex items-center gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
           <CalendarDays size={14} />
@@ -277,7 +207,11 @@ function RepairChart() {
                 <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#eee"
+            />
             <XAxis dataKey="day" axisLine={false} tickLine={false} />
             <Tooltip />
             <Area
@@ -297,12 +231,8 @@ function RepairChart() {
 function StatusChart() {
   return (
     <section className="rounded-2xl border border-neutral-100 bg-white p-5 shadow-sm">
-      <h3 className="font-semibold text-neutral-900">
-        Vehicles by Status
-      </h3>
-      <p className="text-xs text-neutral-400">
-        Current garage distribution
-      </p>
+      <h3 className="font-semibold text-neutral-900">Vehicles by Status</h3>
+      <p className="text-xs text-neutral-400">Current garage distribution</p>
 
       <div className="relative mt-3 h-48">
         <ResponsiveContainer width="100%" height="100%">
@@ -339,9 +269,7 @@ function StatusChart() {
               />
               <span className="text-neutral-600">{item.name}</span>
             </div>
-            <span className="font-semibold text-neutral-800">
-              {item.value}
-            </span>
+            <span className="font-semibold text-neutral-800">{item.value}</span>
           </div>
         ))}
       </div>
@@ -352,20 +280,16 @@ function StatusChart() {
 function VehicleTable() {
   const [filter, setFilter] = useState("All");
 
-  const filtered = vehicles.filter((vehicle) =>
-    filter === "All" || vehicle.status === filter
+  const filtered = vehicles.filter(
+    (vehicle) => filter === "All" || vehicle.status === filter,
   );
 
   return (
     <section className="rounded-2xl border border-neutral-100 bg-white p-5 shadow-sm">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-neutral-900">
-            Vehicles in Garage
-          </h3>
-          <p className="text-xs text-neutral-400">
-            Current repair orders
-          </p>
+          <h3 className="font-semibold text-neutral-900">Vehicles in Garage</h3>
+          <p className="text-xs text-neutral-400">Current repair orders</p>
         </div>
 
         <select
@@ -398,16 +322,10 @@ function VehicleTable() {
                   <p className="font-semibold text-neutral-800">
                     {vehicle.name}
                   </p>
-                  <p className="text-xs text-neutral-400">
-                    {vehicle.plate}
-                  </p>
+                  <p className="text-xs text-neutral-400">{vehicle.plate}</p>
                 </td>
-                <td className="py-4 text-xs text-neutral-500">
-                  {vehicle.id}
-                </td>
-                <td className="py-4 text-neutral-600">
-                  {vehicle.mechanic}
-                </td>
+                <td className="py-4 text-xs text-neutral-500">{vehicle.id}</td>
+                <td className="py-4 text-neutral-600">{vehicle.mechanic}</td>
                 <td className="py-4">
                   <StatusBadge status={vehicle.status} />
                 </td>
@@ -433,30 +351,28 @@ function RecentActivity() {
       action: "Inspection started",
       time: "10:00 AM",
       icon: Clock,
-      color: "text-blue-500"
+      color: "text-blue-500",
     },
     {
       name: "Honda Civic",
       action: "Repair in progress",
       time: "09:30 AM",
       icon: Wrench,
-      color: "text-orange-500"
+      color: "text-orange-500",
     },
     {
       name: "Mazda 3",
       action: "Repair completed",
       time: "08:30 AM",
       icon: CheckCircle2,
-      color: "text-green-500"
-    }
+      color: "text-green-500",
+    },
   ];
 
   return (
     <section className="rounded-2xl border border-neutral-100 bg-white p-5 shadow-sm">
       <h3 className="font-semibold text-neutral-900">Recent Activity</h3>
-      <p className="mb-5 text-xs text-neutral-400">
-        Latest garage operations
-      </p>
+      <p className="mb-5 text-xs text-neutral-400">Latest garage operations</p>
 
       <div className="space-y-5">
         {activities.map((activity, index) => {
@@ -464,20 +380,18 @@ function RecentActivity() {
 
           return (
             <div key={index} className="flex items-start gap-3">
-              <div className={`rounded-full bg-neutral-100 p-2 ${activity.color}`}>
+              <div
+                className={`rounded-full bg-neutral-100 p-2 ${activity.color}`}
+              >
                 <Icon size={16} />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-neutral-800">
                   {activity.name}
                 </p>
-                <p className="text-xs text-neutral-500">
-                  {activity.action}
-                </p>
+                <p className="text-xs text-neutral-500">{activity.action}</p>
               </div>
-              <span className="text-xs text-neutral-400">
-                {activity.time}
-              </span>
+              <span className="text-xs text-neutral-400">{activity.time}</span>
             </div>
           );
         })}
@@ -495,66 +409,58 @@ export default function DashboardPageDemo() {
       value: "12",
       subtitle: "Currently inside garage",
       icon: CarFront,
-      color: "#F97316"
+      color: "#F97316",
     },
     {
       title: "Active Repairs",
       value: "06",
       subtitle: "Currently being repaired",
       icon: Wrench,
-      color: "#3B82F6"
+      color: "#3B82F6",
     },
     {
       title: "Waiting Inspection",
       value: "03",
       subtitle: "Awaiting inspection",
       icon: AlertCircle,
-      color: "#EAB308"
+      color: "#EAB308",
     },
     {
       title: "Completed Repairs",
       value: "03",
       subtitle: "Ready for delivery",
       icon: CheckCircle2,
-      color: "#22C55E"
-    }
+      color: "#22C55E",
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F5F4] lg:flex">
-      <Sidebar />
+    <>
+      <PageHeader />
 
-      <main className="min-w-0 flex-1">
-        <Header />
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <StatCard key={stat.title} {...stat} />
+        ))}
+      </section>
 
-        <div className="space-y-6 p-5 lg:p-8">
-          <PageHeader />
-
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => (
-              <StatCard key={stat.title} {...stat} />
-            ))}
-          </section>
-
-          <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-            <div className="xl:col-span-2">
-              <RepairChart />
-            </div>
-            <StatusChart />
-          </section>
-
-          <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-            <div className="xl:col-span-2">
-              <VehicleTable />
-            </div>
-            <RecentActivity />
-          </section>
-
-          <footer className="pb-3 text-center text-xs text-neutral-400">
-            © 2026 Los Santos Customs. Garage Management System.
-          </footer>
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <RepairChart />
         </div>
-      </main>
-    </div>
+        <StatusChart />
+      </section>
+
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <VehicleTable />
+        </div>
+        <RecentActivity />
+      </section>
+
+      <footer className="pb-3 text-center text-xs text-neutral-400">
+        © 2026 Los Santos Customs. Garage Management System.
+      </footer>
+    </>
   );
 }
