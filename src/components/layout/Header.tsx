@@ -1,4 +1,5 @@
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
+import { Link } from "react-router";
 
 export default function Header() {
   return (
@@ -14,6 +15,12 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-4">
+        <Link
+          to="/admin/vehicle-intake"
+          className="rounded-lg bg-orange-500 px-3 py-2 text-sm font-medium text-white hover:bg-orange-600"
+        >
+          รับรถเข้า (Admin)
+        </Link>
         <button className="relative text-neutral-500">
           <Bell size={20} />
           <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-orange-500" />

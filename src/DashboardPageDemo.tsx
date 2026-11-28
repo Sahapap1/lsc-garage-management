@@ -1,19 +1,11 @@
 import {
-  LayoutDashboard,
   CarFront,
-  ClipboardList,
-  Users,
   Wrench,
-  Settings,
-  Bell,
-  Search,
   Plus,
-  ArrowUpRight,
   Clock,
   CheckCircle2,
   AlertCircle,
   MoreHorizontal,
-  Menu,
   CalendarDays,
 } from "lucide-react";
 
@@ -28,9 +20,6 @@ import {
   Pie,
   Cell,
 } from "recharts";
-
-import Header from "./components/layout/Header";
-import Sidebar from "./components/layout/Sidebar";
 
 import { useState } from "react";
 
