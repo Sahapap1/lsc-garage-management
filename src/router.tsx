@@ -1,6 +1,10 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import DashboardPageDemo from "./DashboardPageDemo";
+import DashboardLayout from "./components/layout/DashboardLayout";
 
 export const router = createBrowserRouter([
-  { path: "/", element: <DashboardPageDemo /> },
+  {
+    element: <DashboardLayout />,
+    children: [{ index: true, Component: DashboardPageDemo }],
+  },
 ]);
