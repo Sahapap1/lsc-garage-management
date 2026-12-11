@@ -1,42 +1,27 @@
-import { Bell } from "lucide-react";
-import { Link } from "react-router";
+import { Menu } from "lucide-react";
+import type { User } from "../../types";
+import { Badge, Button } from "../ui";
 
-export default function Header() {
+type Props = { user: Omit<User, "password"> };
+
+export default function Header({ user }: Props) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 bg-white px-6 py-4 lg:px-8">
-      <div className="flex min-w-0 flex-1 items-center gap-3 pl-12 lg:pl-0">
-        {/* <div className="flex max-w-md flex-1 items-center gap-2 rounded-xl bg-neutral-100 px-4 py-2.5">
-          <Search size={17} className="text-neutral-400" />
-          <input
-            placeholder="Search vehicles, repair orders..."
-            className="w-full bg-transparent text-sm outline-none"
-          />
-        </div> */}
-      </div>
-
-      <div className="flex items-center gap-4">
-        <Link
-          to="/admin/vehicle-intake"
-          className="rounded-lg bg-orange-500 px-3 py-2 text-sm font-medium text-white hover:bg-orange-600"
-        >
-          รับรถเข้า (Admin)
-        </Link>
-        <button className="relative text-neutral-500">
-          <Bell size={20} />
-          <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-orange-500" />
-        </button>
-
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-sm font-bold text-white">
-            AC
-          </div>
-          <div className="hidden sm:block">
-            <p className="text-sm font-semibold text-neutral-800">
-              Alex Carter
-            </p>
-            <p className="text-xs text-neutral-500">Owner</p>
-          </div>
+    <header className="sticky top-0 z-30 mb-6 flex items-center gap-4 border-b border-line bg-surface/85 px-5 py-4 backdrop-blur lg:px-8">
+      {/* TODO(team): open the sidebar on small screens. */}
+      <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Open menu">
+        <Menu />
+      </Button>
+      <div className="flex-1" />
+      <div className="flex items-center gap-3">
+        <div className="text-right">
+          <p className="text-sm leading-tight font-medium">{user.name}</p>
+          <Badge tone={user.role === "owner" ? "violet" : "sky"} className="mt-0.5 px-2 py-0 capitalize">
+            {user.role}
+          </Badge>
         </div>
+        <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-accent text-sm font-bold text-accent-foreground">
+          {user.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
+        </span>
       </div>
     </header>
   );

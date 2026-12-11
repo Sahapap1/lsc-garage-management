@@ -1,78 +1,60 @@
-import { useState } from "react";
-import {LayoutDashboard, CarFront, ClipboardList, Users, Wrench, Settings, Menu} from "lucide-react"
+import { CarFront, ClipboardList, LayoutDashboard, LogOut, PlusCircle, Users, type LucideIcon } from "lucide-react";
+import { Link, NavLink } from "react-router";
+import { cn } from "../ui";
+
+const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+  { to: "/", label: "Garage Overview", icon: LayoutDashboard, end: true },
+  { to: "/check-in", label: "Vehicle Check-in", icon: PlusCircle },
+  { to: "/repair-orders", label: "Repair Orders", icon: ClipboardList },
+  // TODO(team): show "Users" to the owner only.
+  { to: "/users", label: "Users", icon: Users },
+];
 
 export default function Sidebar() {
-  const [active, setActive] = useState("Dashboard");
-  const [open, setOpen] = useState(false);
-
-  const menu = [
-    { name: "Dashboard", icon: LayoutDashboard },
-    { name: "Vehicles", icon: CarFront },
-    { name: "Repair Orders", icon: ClipboardList },
-    { name: "Customers", icon: Users },
-    { name: "Mechanics", icon: Wrench },
-    { name: "Settings", icon: Settings },
-  ];
-
   return (
-    <>
-      <button
-        onClick={() => setOpen(!open)}
-        className="fixed left-4 top-4 z-50 rounded-lg bg-neutral-900 p-2 text-white lg:hidden"
-      >
-        <Menu size={20} />
-      </button>
-
-      <aside
-        className={`
-        fixed inset-y-0 left-0 z-40 flex w-64 flex-col
-        bg-[#171717] p-5 text-white transition-transform
-        lg:static lg:translate-x-0
-        ${open ? "translate-x-0" : "-translate-x-full"}
-      `}
-      >
-        <div className="mb-10 flex items-center gap-3">
-          <div className="rounded-lg bg-orange-500 p-2">
-            <Wrench size={22} />
-          </div>
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface-raised p-5 lg:flex">
+      <div className="mb-9 px-1">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-full bg-accent text-highlight shadow-glow">
+            <CarFront className="size-5" />
+          </span>
           <div>
-            <h1 className="font-bold tracking-wide">LOS SANTOS</h1>
-            <p className="text-xs tracking-[3px] text-orange-400">CUSTOMS</p>
+            <p className="leading-tight font-bold tracking-tight">Los Santos <span className="text-accent-text">Customs</span></p>
+            <p className="text-xs text-ink-muted">Garage · Repair tracking</p>
           </div>
         </div>
-
-        <p className="mb-3 text-xs text-neutral-500">WORKSPACE</p>
-
-        <nav className="space-y-2">
-          {menu.map((item) => {
-            const Icon = item.icon;
-            const selected = active === item.name;
-
-            return (
-              <button
-                key={item.name}
-                onClick={() => {
-                  setActive(item.name);
-                  setOpen(false);
-                }}
-                className={`
-                  flex w-full items-center gap-3 rounded-xl
-                  px-3 py-3 text-sm transition
-                  ${
-                    selected
-                      ? "bg-orange-500 text-white"
-                      : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
-                  }
-                `}
+      </div>
+      <nav aria-label="Main" className="flex-1">
+        <ul className="space-y-1.5">
+          {NAV.map(({ to, label, icon: Icon, end }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  cn(
+                    "relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm transition-colors",
+                    isActive
+                      ? "bg-accent-soft font-semibold text-accent-text before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-accent"
+                      : "text-ink-muted hover:bg-surface-sunken hover:text-ink",
+                  )
+                }
               >
-                <Icon size={18} />
-                {item.name}
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-    </>
+                <Icon className="size-4.5" />
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {/* TODO(team): clear the signed-in user before going to /login. */}
+      <Link
+        to="/login"
+        className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
+      >
+        <LogOut className="size-4.5" />
+        Log out
+      </Link>
+    </aside>
   );
 }
-

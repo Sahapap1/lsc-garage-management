@@ -1,43 +1,357 @@
 {
-  "posts": [
+  "users": [
     {
-      "id": "1",
-      "title": "a title",
-      "views": 100
+      "id": "u1",
+      "username": "owner",
+      "password": "owner123",
+      "name": "Alex Carter",
+      "role": "owner"
     },
     {
-      "id": "2",
-      "title": "another title",
-      "views": 200
-    }
-  ],
-  "comments": [
-    {
-      "id": "1",
-      "text": "a comment about post 1",
-      "postId": "1"
+      "id": "u2",
+      "username": "staff",
+      "password": "staff123",
+      "name": "Somchai Jaidee",
+      "role": "staff"
     },
     {
-      "id": "2",
-      "text": "another comment about post 1",
-      "postId": "1"
+      "id": "u3",
+      "username": "mina",
+      "password": "mina1234",
+      "name": "Mina Park",
+      "role": "staff"
     }
   ],
-  "profile": {
-    "name": "typicode"
-  },
+  "customers": [
+    {
+      "id": "c1",
+      "name": "Franklin Clinton",
+      "phone": "0812345678"
+    },
+    {
+      "id": "c2",
+      "name": "สมศรี ใจงาม",
+      "phone": "0898765432"
+    },
+    {
+      "id": "c3",
+      "name": "Trevor Philips",
+      "phone": "0654443322"
+    },
+    {
+      "id": "c4",
+      "name": "Lamar Davis",
+      "phone": "0623334455"
+    },
+    {
+      "id": "c5",
+      "name": "วิชัย ทองดี",
+      "phone": "0901112233"
+    }
+  ],
   "vehicles": [
     {
-      "customerName": "sdsd",
-      "phone": "sdsdsd",
-      "brand": "sdsd",
-      "model": "sd",
-      "plateNumber": "dssd",
-      "problem": "ss",
-      "receivedAt": "2026-11-28T08:02:22.187Z",
-      "status": "รอตรวจสอบ",
-      "id": "fqkjw8FJ2LM"
+      "id": "v1",
+      "customerId": "c1",
+      "plateNumber": "1กข-1234",
+      "brand": "Toyota",
+      "model": "Camry",
+      "year": 2021
+    },
+    {
+      "id": "v2",
+      "customerId": "c2",
+      "plateNumber": "2ขค-5678",
+      "brand": "Honda",
+      "model": "Civic",
+      "year": 2019
+    },
+    {
+      "id": "v3",
+      "customerId": "c3",
+      "plateNumber": "3คง-9012",
+      "brand": "Mazda",
+      "model": "3",
+      "year": 2020
+    },
+    {
+      "id": "v4",
+      "customerId": "c4",
+      "plateNumber": "4งจ-3456",
+      "brand": "Nissan",
+      "model": "Almera",
+      "year": 2022
+    },
+    {
+      "id": "v5",
+      "customerId": "c5",
+      "plateNumber": "5จฉ-7890",
+      "brand": "Isuzu",
+      "model": "D-Max",
+      "year": 2018
+    },
+    {
+      "id": "v6",
+      "customerId": "c1",
+      "plateNumber": "6ฉช-2468",
+      "brand": "Ford",
+      "model": "Ranger",
+      "year": 2023
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "repairOrders": [
+    {
+      "id": "r1",
+      "number": "RO-0001",
+      "vehicleId": "v1",
+      "customerId": "c1",
+      "problem": "Squeaking noise when braking",
+      "status": "Delivered",
+      "receivedAt": "2026-11-26T16:32:59.010Z",
+      "closedAt": "2026-11-28T08:32:59.010Z"
+    },
+    {
+      "id": "r2",
+      "number": "RO-0002",
+      "vehicleId": "v2",
+      "customerId": "c2",
+      "problem": "Air conditioning not cold",
+      "status": "Cancelled",
+      "receivedAt": "2026-12-02T12:32:59.010Z",
+      "closedAt": "2026-12-02T22:32:59.010Z",
+      "cancelReason": "Customer decided to repair elsewhere."
+    },
+    {
+      "id": "r3",
+      "number": "RO-0003",
+      "vehicleId": "v1",
+      "customerId": "c1",
+      "problem": "Engine warning light on",
+      "status": "Repairing",
+      "receivedAt": "2026-12-08T16:32:59.010Z",
+      "closedAt": null
+    },
+    {
+      "id": "r4",
+      "number": "RO-0004",
+      "vehicleId": "v3",
+      "customerId": "c3",
+      "problem": "Car pulls to the left",
+      "status": "Inspecting",
+      "receivedAt": "2026-12-10T14:32:59.010Z",
+      "closedAt": null
+    },
+    {
+      "id": "r5",
+      "number": "RO-0005",
+      "vehicleId": "v4",
+      "customerId": "c4",
+      "problem": "Battery drains overnight",
+      "status": "Received",
+      "receivedAt": "2026-12-10T19:02:59.010Z",
+      "closedAt": null
+    },
+    {
+      "id": "r6",
+      "number": "RO-0006",
+      "vehicleId": "v5",
+      "customerId": "c5",
+      "problem": "Clutch slipping",
+      "status": "Completed",
+      "receivedAt": "2026-12-07T12:32:59.010Z",
+      "closedAt": null
+    },
+    {
+      "id": "r7",
+      "number": "RO-0007",
+      "vehicleId": "v6",
+      "customerId": "c1",
+      "problem": "Rear bumper scratch",
+      "status": "Inspecting",
+      "receivedAt": "2026-12-09T18:32:59.010Z",
+      "closedAt": null
+    }
+  ],
+  "repairSteps": [
+    {
+      "id": "s1",
+      "repairOrderId": "r1",
+      "kind": "check-in",
+      "startedAt": "2026-11-26T16:32:59.010Z",
+      "endedAt": "2026-11-26T16:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s2",
+      "repairOrderId": "r1",
+      "kind": "inspection",
+      "startedAt": "2026-11-26T18:32:59.010Z",
+      "endedAt": "2026-11-26T21:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u3",
+      "note": "Worn front brake pads and low brake fluid."
+    },
+    {
+      "id": "s3",
+      "repairOrderId": "r1",
+      "kind": "repair",
+      "startedAt": "2026-11-27T02:32:59.010Z",
+      "endedAt": "2026-11-27T22:32:59.010Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Replaced front pads, flushed brake fluid, road-tested."
+    },
+    {
+      "id": "s4",
+      "repairOrderId": "r1",
+      "kind": "delivery",
+      "startedAt": "2026-11-28T08:32:59.010Z",
+      "endedAt": "2026-11-28T08:32:59.010Z",
+      "startedBy": "u1",
+      "endedBy": "u1",
+      "note": "Customer collected the vehicle."
+    },
+    {
+      "id": "s5",
+      "repairOrderId": "r2",
+      "kind": "check-in",
+      "startedAt": "2026-12-02T12:32:59.010Z",
+      "endedAt": "2026-12-02T12:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s6",
+      "repairOrderId": "r2",
+      "kind": "inspection",
+      "startedAt": "2026-12-02T14:32:59.010Z",
+      "endedAt": null,
+      "startedBy": "u2",
+      "endedBy": null,
+      "note": null
+    },
+    {
+      "id": "s7",
+      "repairOrderId": "r2",
+      "kind": "cancellation",
+      "startedAt": "2026-12-02T22:32:59.010Z",
+      "endedAt": "2026-12-02T22:32:59.010Z",
+      "startedBy": "u1",
+      "endedBy": "u1",
+      "note": "Customer decided to repair elsewhere."
+    },
+    {
+      "id": "s8",
+      "repairOrderId": "r3",
+      "kind": "check-in",
+      "startedAt": "2026-12-08T16:32:59.010Z",
+      "endedAt": "2026-12-08T16:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s9",
+      "repairOrderId": "r3",
+      "kind": "inspection",
+      "startedAt": "2026-12-08T18:32:59.010Z",
+      "endedAt": "2026-12-08T22:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u3",
+      "note": "Faulty oxygen sensor (code P0135)."
+    },
+    {
+      "id": "s10",
+      "repairOrderId": "r3",
+      "kind": "repair",
+      "startedAt": "2026-12-09T14:32:59.010Z",
+      "endedAt": null,
+      "startedBy": "u3",
+      "endedBy": null,
+      "note": null
+    },
+    {
+      "id": "s11",
+      "repairOrderId": "r4",
+      "kind": "check-in",
+      "startedAt": "2026-12-10T14:32:59.010Z",
+      "endedAt": "2026-12-10T14:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s12",
+      "repairOrderId": "r4",
+      "kind": "inspection",
+      "startedAt": "2026-12-10T16:32:59.010Z",
+      "endedAt": null,
+      "startedBy": "u2",
+      "endedBy": null,
+      "note": null
+    },
+    {
+      "id": "s13",
+      "repairOrderId": "r5",
+      "kind": "check-in",
+      "startedAt": "2026-12-10T19:02:59.010Z",
+      "endedAt": "2026-12-10T19:02:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s14",
+      "repairOrderId": "r6",
+      "kind": "check-in",
+      "startedAt": "2026-12-07T12:32:59.010Z",
+      "endedAt": "2026-12-07T12:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s15",
+      "repairOrderId": "r6",
+      "kind": "inspection",
+      "startedAt": "2026-12-07T14:32:59.010Z",
+      "endedAt": "2026-12-07T18:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u3",
+      "note": "Clutch plate worn out, pressure plate OK."
+    },
+    {
+      "id": "s16",
+      "repairOrderId": "r6",
+      "kind": "repair",
+      "startedAt": "2026-12-08T08:32:59.010Z",
+      "endedAt": "2026-12-10T12:32:59.010Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Replaced clutch plate and release bearing."
+    },
+    {
+      "id": "s17",
+      "repairOrderId": "r7",
+      "kind": "check-in",
+      "startedAt": "2026-12-09T18:32:59.010Z",
+      "endedAt": "2026-12-09T18:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s18",
+      "repairOrderId": "r7",
+      "kind": "inspection",
+      "startedAt": "2026-12-09T19:32:59.010Z",
+      "endedAt": "2026-12-09T22:32:59.010Z",
+      "startedBy": "u2",
+      "endedBy": "u3",
+      "note": "Paint scratched to primer on rear bumper; no structural damage."
+    }
+  ]
 }

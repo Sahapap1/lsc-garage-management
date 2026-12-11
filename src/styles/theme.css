@@ -1,0 +1,67 @@
+/*
+ * LSC design tokens (from the lsc-ui design system).
+ * Components use these semantic colours, never raw hex values.
+ *
+ * Look (CityZip-style): clean white cards on a very light page, royal-blue
+ * accent for primary actions and active states, and a sunny yellow
+ * "highlight" for the one call-to-action that should pop (and heading bars).
+ * Light theme only. Components use these semantic tokens, never raw colours.
+ */
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/prompt/400.css";
+@import "@fontsource/prompt/500.css";
+@import "@fontsource/prompt/600.css";
+@import "@fontsource/prompt/700.css";
+
+@theme {
+  /* Typography: Poppins for Latin, Prompt (its Thai companion) for Thai text. */
+  --font-sans: "Poppins", "Prompt", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces */
+  --color-surface: #f5f7fc;          /* page background */
+  --color-surface-raised: #ffffff;   /* cards, sidebar */
+  --color-surface-sunken: #f1f4fa;   /* inputs, hover rows */
+
+  /* Ink (text) */
+  --color-ink: #0f172a;
+  --color-ink-muted: #5b6478;
+  --color-ink-subtle: #98a1b3;
+  --color-ink-inverse: #ffffff;
+
+  /* Lines */
+  --color-line: #e4e8f1;
+  --color-line-strong: #cdd4e2;
+
+  /* Brand accent: royal blue (never a status colour) */
+  --color-accent: #1652f0;
+  --color-accent-hover: #0e43d1;
+  --color-accent-to: #3b74ff;
+  --color-accent-soft: #eaf0ff;
+  --color-accent-foreground: #ffffff;
+  --color-accent-ring: #1652f04d;
+  --color-accent-text: #1652f0;
+
+  /* Highlight: sunny yellow for the main call-to-action and heading bars */
+  --color-highlight: #ffc41a;
+  --color-highlight-hover: #ffb800;
+  --color-highlight-soft: #fff6d6;
+  --color-highlight-foreground: #111827;
+
+  /* Feedback */
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-soft: #fdecec;
+  --color-danger-foreground: #ffffff;
+
+  /* Elevation */
+  --shadow-soft: 0 8px 24px -14px rgb(15 23 42 / 0.18), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-glow: 0 10px 22px -10px rgb(22 82 240 / 0.5);
+  --shadow-glow-danger: 0 10px 22px -10px rgb(220 38 38 / 0.45);
+}
+
+:root {
+  color-scheme: light;
+}
