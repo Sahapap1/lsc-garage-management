@@ -1,1 +1,131 @@
 BB : ต้องทำฝ่ายรับเข้ารถ มอบหมายฝ่ายแอดมิน ทำทั้ง Frontend Backend ถ้าต้องเพิ่มไรเพิ่มเลย
+
+==================================================
+การแบ่งงาน (2 คน)
+==================================================
+ลำดับที่ควรทำ: #1 API helper และ #2 Auth ก่อน เพราะงานอื่นต้องใช้
+ระหว่างรอ คนที่ 2 เริ่มทำ UI ของหน้า Repair Order ไปก่อนได้
+
+##################################################
+# BB — ฝ่ายรับรถเข้า + ฝ่ายแอดมิน
+##################################################
+
+#1 [Core] API helper สำหรับ json-server + ลบ sampleData
+-- เป้าหมาย
+ทำ helper กลางสำหรับเรียก json-server (`npm run server` → http://localhost:3000) ให้ทุกหน้าใช้ร่วมกัน **ควรทำเสร็จก่อน issue อื่น**
+
+-- งาน
+- [ ] สร้าง `src/lib/api.ts` (`get`, `post`, `patch`) + base URL จาก env (`VITE_API_URL`)
+- [ ] ฟังก์ชัน join ที่ใช้บ่อย เช่น repair order + vehicle + customer (`OrderRow` ใน `sampleData.ts`)
+- [ ] ฟังก์ชันออกเลข `RO-XXXX` ถัดไป
+- [ ] ย้าย type `OrderRow` ไป `src/types` แล้วค่อย ๆ เลิกใช้ `src/data/sampleData.ts` (ลบเมื่อทุกหน้าใช้ loader แล้ว)
+
+-- Done เมื่อ
+- มี helper พร้อมใช้ และ `npm run dev:all` รันได้ทั้ง api และ web
+
+#2 [Auth] Login, จำผู้ใช้ที่ล็อกอิน, route guard และ Log out
+-- เป้าหมาย
+ระบบล็อกอินจริงแทน `sampleCurrentUser`
+
+-- งาน
+- [ ] `LoginPage` action: ตรวจ username/password กับ `/users`, ผิดให้แสดง error, ถูกให้เก็บ user (ไม่เก็บ password) แล้ว redirect ไป `/`
+- [ ] `DashboardLayout` loader: ถ้ายังไม่ล็อกอินให้ redirect ไป `/login` และส่ง user จริงให้ `Header`
+- [ ] helper `requireUser()` / `requireOwner()` ให้หน้าอื่นเรียกใช้ (คนที่ 2 ใช้ใน Repair Order สำหรับ startedBy และปุ่ม Cancel)
+- [ ] Sidebar: ปุ่ม Log out ล้าง user ก่อนไป `/login`
+
+-- ไฟล์
+`src/pages/LoginPage.tsx`, `src/components/layout/DashboardLayout.tsx`, `src/components/layout/Sidebar.tsx`, `src/router.tsx`
+
+-- Done เมื่อ
+- ล็อกอินด้วย owner/staff ใน `db.json` ได้, เข้าหน้าใน `/` โดยไม่ล็อกอินไม่ได้, Log out แล้วกลับไปหน้า login
+
+#3 [Check-in] ฟอร์มรับรถเข้า → สร้าง Repair Order
+-- เป้าหมาย
+ทำ action ของหน้า `/check-in` ให้บันทึกข้อมูลลง json-server ได้จริง
+
+-- งาน
+- [ ] Validation (แสดง error ใต้แต่ละช่อง): ชื่อ, เบอร์โทรไทย, ทะเบียน, ยี่ห้อ, รุ่น, ปี (ไม่บังคับ), อาการ, เวลารับรถ (ไม่อยู่ในอนาคต และย้อนหลังไม่เกิน 1 สัปดาห์)
+- [ ] หา Customer จากเบอร์โทร ถ้าไม่มีให้สร้างใหม่
+- [ ] หา Vehicle จากทะเบียน ถ้าไม่มีให้สร้างใหม่
+- [ ] ปฏิเสธรถที่มี Repair Order ที่ยังเปิดอยู่ (ยังไม่ Delivered/Cancelled)
+- [ ] สร้าง Repair Order (`status: "Received"`, เลข `RO-XXXX`) และ Repair Step `check-in` (startedBy = user ที่ล็อกอิน)
+- [ ] redirect ไป `/repair-orders/:id`
+- [ ] (เสริม) ค้นหาจากเบอร์โทรแล้วเติมชื่อให้อัตโนมัติ
+
+-- ไฟล์
+`src/pages/CheckInPage.tsx`, `src/router.tsx`
+
+-- ขึ้นกับ
+API helper, Auth
+
+#4 [Admin] หน้าจัดการผู้ใช้ (owner เท่านั้น)
+-- งาน
+- [ ] `UsersPage` loader: owner เท่านั้น (staff ถูก redirect), แสดงรายชื่อ `/users` โดยไม่ส่ง password
+- [ ] action เพิ่มผู้ใช้: validate ชื่อ, username ห้ามซ้ำ, password ≥ 6 ตัว, role
+- [ ] Sidebar: แสดงเมนู Users เฉพาะ owner
+- [ ] (เสริม) แก้ไข/ลบผู้ใช้ด้วย `ConfirmDialog`
+
+-- ไฟล์
+`src/pages/UsersPage.tsx`, `src/components/layout/Sidebar.tsx`
+
+-- ขึ้นกับ
+Auth (`requireOwner()`)
+
+##################################################
+# คนที่ 2 — ฝ่ายติดตามงานซ่อม
+##################################################
+
+#5 [Repair Orders] หน้ารายการ + ค้นหา/กรองสถานะ
+-- งาน
+- [ ] `RepairOrdersPage` loader: ทุก repair order (เปิดและปิดแล้ว) พร้อม vehicle และ customer
+- [ ] กรองด้วย `?q=` (ทะเบียน / รุ่น) และ `?status=` (`open`, `all`, หรือสถานะใดสถานะหนึ่ง)
+- [ ] `OrderFilters`: เปลี่ยนเป็น `<Form method="get">` และ submit เมื่อเปลี่ยนค่า
+- [ ] Empty state เมื่อไม่พบรายการ
+
+-- ไฟล์
+`src/pages/RepairOrdersPage.tsx`, `src/components/OrderFilters.tsx`
+
+-- ขึ้นกับ
+API helper
+
+#6 [Repair Order] หน้ารายละเอียด: timeline, บันทึกขั้นตอนถัดไป, ยกเลิกงาน
+-- งาน
+- [ ] loader: repair order ตาม `:id` พร้อม vehicle, customer, steps และ users (404 ถ้าไม่พบ)
+- [ ] แสดงฟอร์มของขั้นตอนถัดไปตามสถานะ: Received → Inspecting (ผลตรวจ) → Repairing (งานที่ทำ) → Completed → Delivered
+- [ ] action: บันทึก/ปิด Repair Step + อัปเดต status, ตรวจเวลา (ไม่อยู่ในอนาคต และไม่ก่อนขั้นตอนก่อนหน้า), Delivered ให้ตั้ง `closedAt`
+- [ ] `RepairStepForm`: เปลี่ยนเป็น `<Form method="post">` และแสดง error
+- [ ] ปุ่ม Cancel (owner เท่านั้น) → `ConfirmDialog` + เหตุผล → `intent=cancel` สร้าง step `cancellation`, status `Cancelled`, `closedAt`
+- [ ] ซ่อนฟอร์มเมื่องานปิดแล้ว
+
+-- ไฟล์
+`src/pages/RepairOrderPage.tsx`, `src/components/repair/RepairStepForm.tsx`, `src/components/repair/RepairTimeline.tsx`
+
+-- ขึ้นกับ
+API helper, Auth (`requireUser()` สำหรับ startedBy/endedBy)
+
+#7 [Vehicle] หน้าประวัติรถ
+-- งาน
+- [ ] `VehicleHistoryPage` loader: vehicle ตาม `:id`, เจ้าของ (customer), และ repair order ทั้งหมดพร้อม steps เรียงใหม่สุดก่อน
+- [ ] 404 / empty state
+- [ ] ลิงก์จากทะเบียนในตารางต่าง ๆ มาหน้านี้
+
+-- ไฟล์
+`src/pages/VehicleHistoryPage.tsx`
+
+-- ขึ้นกับ
+API helper
+
+#8 [Dashboard] ภาพรวมอู่: สถิติ, กราฟ, รถที่อยู่ในอู่
+-- งาน
+- [ ] `DashboardPage` loader: ดึง repairOrders, vehicles, customers แล้วนับจำนวนตามสถานะ (แทน `sampleStats`)
+- [ ] ตารางรถในอู่ + กรอง `?q=` / `?status=` (ใช้ `OrderFilters` ร่วมกับหน้า Repair Orders)
+- [ ] กราฟ/แถบตามสถานะ
+
+#9 [Layout] เมนู Sidebar บนจอเล็ก (mobile)
+-- งาน
+- [ ] ปุ่มเมนูใน `Header` เปิด/ปิด Sidebar บนจอเล็ก (ตอนนี้ Sidebar ซ่อนเมื่อจอเล็กกว่า `lg`)
+- [ ] ปิดเมื่อกดลิงก์หรือกดนอกเมนู / กด Esc
+
+-- ไฟล์
+`src/components/layout/Header.tsx`, `src/components/layout/Sidebar.tsx`, `src/components/layout/DashboardLayout.tsx`
+
