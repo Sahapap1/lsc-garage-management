@@ -19,6 +19,9 @@ export type Role = "owner" | "staff";
 
 export type User = { id: string; username: string; password: string; name: string; role: Role };
 
+/** A user as the app keeps and shows it: never with the password. */
+export type PublicUser = Omit<User, "password">;
+
 export type Customer = { id: string; name: string; phone: string };
 
 export type Vehicle = {
@@ -58,3 +61,9 @@ export type RepairStep = {
   /** Inspection result, work done, delivery note or cancel reason. */
   note: string | null;
 };
+
+/** A Repair Order with its vehicle and customer, as list pages show it. */
+export type OrderRow = RepairOrder & { vehicle: Vehicle; customer: Customer };
+
+/** A Repair Order is open until it is Delivered or Cancelled. */
+export const CLOSED_STATUSES: readonly RepairOrderStatus[] = ["Delivered", "Cancelled"];

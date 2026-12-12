@@ -6,9 +6,9 @@ import {
   Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState, StatCard, StatusBadge, buttonVariants,
   type DataTableColumn,
 } from "../components/ui";
-import { sampleInGarageRows, sampleStats, type OrderRow } from "../data/sampleData";
+import { sampleInGarageRows, sampleStats } from "../data/sampleData";
 import { formatDateTime, formatDuration } from "../lib/format";
-import { REPAIR_ORDER_STATUSES } from "../types";
+import { REPAIR_ORDER_STATUSES, type OrderRow } from "../types";
 
 // TODO(team): loader — fetch repairOrders, vehicles, customers; count by status;
 // filter by ?q= (plate / model) and ?status=.

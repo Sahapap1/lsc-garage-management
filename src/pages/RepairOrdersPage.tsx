@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import OrderFilters from "../components/OrderFilters";
 import PageHeader from "../components/PageHeader";
 import { Card, CardContent, CardHeader, DataTable, EmptyState, StatusBadge, type DataTableColumn } from "../components/ui";
-import { sampleOrderRows, type OrderRow } from "../data/sampleData";
+import { sampleOrderRows } from "../data/sampleData";
+import type { OrderRow } from "../types";
 import { formatDateTime, formatDuration } from "../lib/format";
 
 // TODO(team): loader — every repair order (open and closed) with its vehicle and customer,

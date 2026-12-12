@@ -1,10 +1,11 @@
 // Sample data for the page templates: a snapshot of db.json, already joined
 // and counted so the templates need no logic.
-// TODO(team): replace each use with data from a route loader (json-server).
-import type { Customer, RepairOrder, RepairOrderStatus, RepairStep, User, Vehicle } from "../types";
+// TODO(team): replace each use with data from a route loader (json-server, see src/lib/api.ts).
+// Delete this file once no page imports it.
+import type { Customer, OrderRow, RepairOrder, RepairOrderStatus, RepairStep, User, Vehicle } from "../types";
 
-/** A Repair Order with its vehicle and customer, as list pages show it. */
-export type OrderRow = RepairOrder & { vehicle: Vehicle; customer: Customer };
+/** @deprecated Import `OrderRow` from "../types" instead. */
+export type { OrderRow };
 
 export const sampleCurrentUser: Omit<User, "password"> = {
   "id": "u1",
