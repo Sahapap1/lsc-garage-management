@@ -1,5 +1,3 @@
-// The signed-in user, kept in localStorage (never with the password).
-// Loaders and actions call requireUser() / requireOwner() to guard a page.
 import { redirect } from "react-router";
 import type { PublicUser } from "../types";
 
@@ -16,7 +14,6 @@ function isPublicUser(value: unknown): value is PublicUser {
   );
 }
 
-/** The signed-in user, or null. */
 export function getCurrentUser(): PublicUser | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -27,7 +24,6 @@ export function getCurrentUser(): PublicUser | null {
   }
 }
 
-/** Remembers the user. Only id, username, name and role are stored. */
 export function setCurrentUser({ id, username, name, role }: PublicUser) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ id, username, name, role }));
 }
@@ -36,14 +32,12 @@ export function clearCurrentUser() {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-/** The signed-in user; sends signed-out visitors to /login. Use in a loader or action. */
 export function requireUser(): PublicUser {
   const user = getCurrentUser();
   if (!user) throw redirect("/login");
   return user;
 }
 
-/** The signed-in owner; sends staff to "/" and signed-out visitors to /login. */
 export function requireOwner(): PublicUser {
   const user = requireUser();
   if (user.role !== "owner") throw redirect("/");

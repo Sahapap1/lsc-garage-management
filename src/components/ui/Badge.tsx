@@ -38,11 +38,9 @@ export type BadgeTone = keyof typeof dotColors;
 
 export type BadgeProps = ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
-    /** Show a coloured dot before the text. */
     dot?: boolean;
   };
 
-/** A small label. For Repair Order statuses use StatusBadge instead. */
 export function Badge({ tone, dot = false, className, children, ...props }: BadgeProps) {
   return (
     <span {...props} className={cn(badgeVariants({ tone }), className)}>

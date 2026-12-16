@@ -4,11 +4,9 @@ import { Field, controlClasses, useField, type FieldProps } from "../../lib/fiel
 
 export type InputProps = ComponentProps<"input"> &
   FieldProps & {
-    /** Class for the wrapper holding label, input and message. */
     wrapperClassName?: string;
   };
 
-/** Uncontrolled-friendly text input: pass `name`/`defaultValue` and use it inside a `<Form>`. */
 export function Input({
   label,
   hint,

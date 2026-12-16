@@ -5,10 +5,8 @@ import { cn } from "../../lib/cn";
 export type TimelineItem = {
   id: string;
   title: ReactNode;
-  /** When it happened, e.g. a formatted date range. */
   time?: ReactNode;
   description?: ReactNode;
-  /** done: finished · current: in progress now · upcoming: not started · cancelled: stopped. */
   state: "done" | "current" | "upcoming" | "cancelled";
 };
 
@@ -19,7 +17,6 @@ const dot = {
   cancelled: "bg-danger-soft text-danger",
 } as const;
 
-/** A vertical list of events in order. */
 export function Timeline({ items, className }: { items: TimelineItem[]; className?: string }) {
   return (
     <ol className={cn("relative", className)}>

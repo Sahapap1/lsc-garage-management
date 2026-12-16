@@ -1,5 +1,3 @@
-// Design system components (copied from lsc-ui). Template-only: they render
-// what their props say and hold no app logic.
 export { cn } from "../../lib/cn";
 export { Button, buttonVariants, type ButtonProps } from "./Button";
 export { Input, type InputProps } from "./Input";

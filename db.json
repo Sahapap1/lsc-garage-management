@@ -52,6 +52,36 @@
       "name": "sahapap",
       "phone": "0819999999",
       "id": "GWmOG4marNQ"
+    },
+    {
+      "id": "c6",
+      "name": "Michael De Santa",
+      "phone": "0871234567"
+    },
+    {
+      "id": "c7",
+      "name": "มานี มีนา",
+      "phone": "0632221100"
+    },
+    {
+      "id": "c8",
+      "name": "Lester Crest",
+      "phone": "0945556677"
+    },
+    {
+      "id": "c9",
+      "name": "ประเสริฐ ศรีสุข",
+      "phone": "0817778899"
+    },
+    {
+      "id": "c10",
+      "name": "Amanda Lee",
+      "phone": "0886667788"
+    },
+    {
+      "id": "c11",
+      "name": "กมล รักดี",
+      "phone": "0959990011"
     }
   ],
   "vehicles": [
@@ -110,6 +140,54 @@
       "model": "y",
       "year": 2026,
       "id": "i0-3CTsRjPA"
+    },
+    {
+      "id": "v7",
+      "customerId": "c6",
+      "plateNumber": "7ชซ-1357",
+      "brand": "Toyota",
+      "model": "Yaris",
+      "year": 2020
+    },
+    {
+      "id": "v8",
+      "customerId": "c7",
+      "plateNumber": "8ซฌ-2468",
+      "brand": "Honda",
+      "model": "City",
+      "year": 2021
+    },
+    {
+      "id": "v9",
+      "customerId": "c8",
+      "plateNumber": "9ญฎ-3690",
+      "brand": "Mitsubishi",
+      "model": "Triton",
+      "year": 2019
+    },
+    {
+      "id": "v10",
+      "customerId": "c9",
+      "plateNumber": "1ฏฐ-4812",
+      "brand": "Toyota",
+      "model": "Fortuner",
+      "year": 2022
+    },
+    {
+      "id": "v11",
+      "customerId": "c10",
+      "plateNumber": "2ฑฒ-5924",
+      "brand": "Mazda",
+      "model": "CX-5",
+      "year": 2021
+    },
+    {
+      "id": "v12",
+      "customerId": "c11",
+      "plateNumber": "3ณด-6036",
+      "brand": "Suzuki",
+      "model": "Swift",
+      "year": 2017
     }
   ],
   "repairOrders": [
@@ -185,14 +263,75 @@
       "closedAt": null
     },
     {
-      "number": "RO-0008",
-      "vehicleId": "i0-3CTsRjPA",
-      "customerId": "GWmOG4marNQ",
-      "problem": "รถเสียสตาร์ทไม่ติด",
+      "id": "r10",
+      "number": "RO-0009",
+      "vehicleId": "v7",
+      "customerId": "c6",
+      "problem": "Oil change and general check",
       "status": "Delivered",
-      "receivedAt": "2026-12-16T10:54:00.000Z",
-      "closedAt": "2026-12-16T14:42:00.000Z",
-      "id": "r9_BSeiF5L0"
+      "receivedAt": "2026-12-16T11:05:00.000Z",
+      "closedAt": "2026-12-16T13:00:00.000Z"
+    },
+    {
+      "id": "r11",
+      "number": "RO-0010",
+      "vehicleId": "v8",
+      "customerId": "c7",
+      "problem": "Front tyres worn out",
+      "status": "Delivered",
+      "receivedAt": "2026-12-16T11:20:00.000Z",
+      "closedAt": "2026-12-16T13:30:00.000Z"
+    },
+    {
+      "id": "r12",
+      "number": "RO-0011",
+      "vehicleId": "v9",
+      "customerId": "c8",
+      "problem": "Grinding noise from rear brakes",
+      "status": "Repairing",
+      "receivedAt": "2026-12-16T11:50:00.000Z",
+      "closedAt": null
+    },
+    {
+      "id": "r13",
+      "number": "RO-0012",
+      "vehicleId": "v10",
+      "customerId": "c9",
+      "problem": "Air conditioning blows warm air",
+      "status": "Inspecting",
+      "receivedAt": "2026-12-16T12:40:00.000Z",
+      "closedAt": null
+    },
+    {
+      "id": "r14",
+      "number": "RO-0013",
+      "vehicleId": "v11",
+      "customerId": "c10",
+      "problem": "Left headlight not working",
+      "status": "Completed",
+      "receivedAt": "2026-12-16T13:05:00.000Z",
+      "closedAt": null
+    },
+    {
+      "id": "r15",
+      "number": "RO-0014",
+      "vehicleId": "v12",
+      "customerId": "c11",
+      "problem": "Engine overheating in traffic",
+      "status": "Cancelled",
+      "receivedAt": "2026-12-16T13:45:00.000Z",
+      "closedAt": "2026-12-16T15:00:00.000Z",
+      "cancelReason": "Customer will claim the repair through insurance at another garage."
+    },
+    {
+      "id": "r16",
+      "number": "RO-0015",
+      "vehicleId": "v2",
+      "customerId": "c2",
+      "problem": "Knocking noise over bumps",
+      "status": "Received",
+      "receivedAt": "2026-12-16T15:10:00.000Z",
+      "closedAt": null
     }
   ],
   "repairSteps": [
@@ -377,44 +516,204 @@
       "note": "Paint scratched to primer on rear bumper; no structural damage."
     },
     {
-      "repairOrderId": "r9_BSeiF5L0",
+      "id": "s100",
+      "repairOrderId": "r10",
       "kind": "check-in",
-      "startedAt": "2026-12-16T10:54:00.000Z",
-      "endedAt": "2026-12-16T10:54:00.000Z",
+      "startedAt": "2026-12-16T11:05:00.000Z",
+      "endedAt": "2026-12-16T11:05:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s101",
+      "repairOrderId": "r10",
+      "kind": "inspection",
+      "startedAt": "2026-12-16T11:15:00.000Z",
+      "endedAt": "2026-12-16T11:35:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": "Engine oil dark and below minimum; air filter dirty."
+    },
+    {
+      "id": "s102",
+      "repairOrderId": "r10",
+      "kind": "repair",
+      "startedAt": "2026-12-16T11:40:00.000Z",
+      "endedAt": "2026-12-16T12:30:00.000Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Changed engine oil and oil filter, replaced air filter."
+    },
+    {
+      "id": "s103",
+      "repairOrderId": "r10",
+      "kind": "delivery",
+      "startedAt": "2026-12-16T13:00:00.000Z",
+      "endedAt": "2026-12-16T13:00:00.000Z",
       "startedBy": "u1",
       "endedBy": "u1",
-      "note": null,
-      "id": "iH2_6hZJDWk"
+      "note": "Customer collected the vehicle."
     },
     {
-      "repairOrderId": "r9_BSeiF5L0",
+      "id": "s104",
+      "repairOrderId": "r11",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T11:20:00.000Z",
+      "endedAt": "2026-12-16T11:20:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s105",
+      "repairOrderId": "r11",
       "kind": "inspection",
-      "startedAt": "2026-12-16T14:42:00.000Z",
-      "endedAt": "2026-12-16T14:42:00.000Z",
-      "startedBy": "u2",
-      "endedBy": "u2",
-      "note": "dsfefef",
-      "id": "lCjVu755ctg"
+      "startedAt": "2026-12-16T11:30:00.000Z",
+      "endedAt": "2026-12-16T11:45:00.000Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Both front tyres below 2 mm tread."
     },
     {
-      "repairOrderId": "r9_BSeiF5L0",
+      "id": "s106",
+      "repairOrderId": "r11",
       "kind": "repair",
-      "startedAt": "2026-12-16T14:42:00.000Z",
-      "endedAt": "2026-12-16T14:42:00.000Z",
-      "startedBy": "u2",
-      "endedBy": "u2",
-      "note": "asdf",
-      "id": "WtneLIFeAkY"
+      "startedAt": "2026-12-16T12:00:00.000Z",
+      "endedAt": "2026-12-16T12:50:00.000Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Fitted two new front tyres and balanced the wheels."
     },
     {
-      "repairOrderId": "r9_BSeiF5L0",
+      "id": "s107",
+      "repairOrderId": "r11",
       "kind": "delivery",
-      "startedAt": "2026-12-16T14:42:00.000Z",
-      "endedAt": "2026-12-16T14:42:00.000Z",
+      "startedAt": "2026-12-16T13:30:00.000Z",
+      "endedAt": "2026-12-16T13:30:00.000Z",
+      "startedBy": "u1",
+      "endedBy": "u1",
+      "note": null
+    },
+    {
+      "id": "s108",
+      "repairOrderId": "r12",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T11:50:00.000Z",
+      "endedAt": "2026-12-16T11:50:00.000Z",
       "startedBy": "u2",
       "endedBy": "u2",
-      "note": null,
-      "id": "sCK3iAyB5Ro"
+      "note": null
+    },
+    {
+      "id": "s109",
+      "repairOrderId": "r12",
+      "kind": "inspection",
+      "startedAt": "2026-12-16T12:05:00.000Z",
+      "endedAt": "2026-12-16T13:00:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u3",
+      "note": "Rear brake pads worn to the metal; discs scored."
+    },
+    {
+      "id": "s110",
+      "repairOrderId": "r12",
+      "kind": "repair",
+      "startedAt": "2026-12-16T13:20:00.000Z",
+      "endedAt": null,
+      "startedBy": "u3",
+      "endedBy": null,
+      "note": null
+    },
+    {
+      "id": "s111",
+      "repairOrderId": "r13",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T12:40:00.000Z",
+      "endedAt": "2026-12-16T12:40:00.000Z",
+      "startedBy": "u1",
+      "endedBy": "u1",
+      "note": null
+    },
+    {
+      "id": "s112",
+      "repairOrderId": "r13",
+      "kind": "inspection",
+      "startedAt": "2026-12-16T13:10:00.000Z",
+      "endedAt": null,
+      "startedBy": "u2",
+      "endedBy": null,
+      "note": null
+    },
+    {
+      "id": "s113",
+      "repairOrderId": "r14",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T13:05:00.000Z",
+      "endedAt": "2026-12-16T13:05:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s114",
+      "repairOrderId": "r14",
+      "kind": "inspection",
+      "startedAt": "2026-12-16T13:20:00.000Z",
+      "endedAt": "2026-12-16T13:50:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": "Left headlight bulb burnt out; wiring OK."
+    },
+    {
+      "id": "s115",
+      "repairOrderId": "r14",
+      "kind": "repair",
+      "startedAt": "2026-12-16T14:00:00.000Z",
+      "endedAt": "2026-12-16T15:10:00.000Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Replaced left headlight bulb and aligned both headlights."
+    },
+    {
+      "id": "s116",
+      "repairOrderId": "r15",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T13:45:00.000Z",
+      "endedAt": "2026-12-16T13:45:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
+    },
+    {
+      "id": "s117",
+      "repairOrderId": "r15",
+      "kind": "inspection",
+      "startedAt": "2026-12-16T14:00:00.000Z",
+      "endedAt": "2026-12-16T14:40:00.000Z",
+      "startedBy": "u3",
+      "endedBy": "u3",
+      "note": "Radiator leaking and cooling fan motor faulty."
+    },
+    {
+      "id": "s118",
+      "repairOrderId": "r15",
+      "kind": "cancellation",
+      "startedAt": "2026-12-16T15:00:00.000Z",
+      "endedAt": "2026-12-16T15:00:00.000Z",
+      "startedBy": "u1",
+      "endedBy": "u1",
+      "note": "Customer will claim the repair through insurance at another garage."
+    },
+    {
+      "id": "s119",
+      "repairOrderId": "r16",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T15:10:00.000Z",
+      "endedAt": "2026-12-16T15:10:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

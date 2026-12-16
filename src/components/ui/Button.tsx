@@ -16,7 +16,6 @@ export const buttonVariants = cva(
       variant: {
         primary:
           "bg-accent text-accent-foreground shadow-glow hover:bg-accent-hover active:brightness-95",
-        /** Sunny yellow: the one call-to-action on a screen that should pop. */
         highlight:
           "bg-highlight text-highlight-foreground shadow-soft hover:bg-highlight-hover active:brightness-95",
         secondary: "bg-accent-soft text-accent-text hover:bg-accent/15",
@@ -38,7 +37,6 @@ export const buttonVariants = cva(
 
 export type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Shows a spinner and blocks clicks until the action finishes. */
     loading?: boolean;
   };
 

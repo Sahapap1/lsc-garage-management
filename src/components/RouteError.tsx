@@ -1,9 +1,14 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import NotFoundPage from "../pages/NotFoundPage";
 import { ErrorMessage, buttonVariants } from "./ui";
 
-/** Shown by the router when a loader or action fails, e.g. json-server is not running. */
 export default function RouteError() {
   const error = useRouteError();
+
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return <NotFoundPage message={error.statusText || undefined} />;
+  }
+
   const message = isRouteErrorResponse(error)
     ? `${error.status} ${error.statusText}`
     : error instanceof Error

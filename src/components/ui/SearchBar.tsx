@@ -7,7 +7,6 @@ export type SearchBarProps = Omit<ComponentProps<"input">, "type"> & {
   wrapperClassName?: string;
 };
 
-/** A search box. Put it in a `<Form method="get">` to search through the URL. */
 export function SearchBar({
   className,
   wrapperClassName,

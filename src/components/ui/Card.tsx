@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
-/** Container for a block of content. Compose with CardHeader/CardTitle/CardContent/CardFooter. */
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div

@@ -7,20 +7,15 @@ export type ConfirmDialogProps = {
   open: boolean;
   title: ReactNode;
   description?: ReactNode;
-  /** Extra content between the description and the buttons, e.g. a reason field. */
   children?: ReactNode;
   confirmLabel?: ReactNode;
   cancelLabel?: ReactNode;
-  /** Danger styles the confirm button red and shows a warning icon. */
   tone?: "primary" | "danger";
-  /** Shows a spinner on the confirm button while the action runs. */
   loading?: boolean;
   onConfirm: () => void;
-  /** Called on Cancel, Escape, or a click on the backdrop. */
   onCancel: () => void;
 };
 
-/** A modal question with confirm and cancel buttons, built on the native `<dialog>`. */
 export function ConfirmDialog({
   open,
   title,

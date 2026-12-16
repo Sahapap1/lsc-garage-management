@@ -1,17 +1,16 @@
-// Loader for /vehicles/:id: one vehicle, its owner, and every repair order it has had.
 import { data, type LoaderFunctionArgs } from "react-router";
-import { get, getOrNull, getPublicUsers, getRepairOrders, getRepairSteps } from "../lib/api";
+import { getCustomer } from "../api/customerAPI";
+import { getRepairOrders } from "../api/repairOrderAPI";
+import { getRepairSteps } from "../api/repairStepAPI";
+import { getPublicUsers } from "../api/userAPI";
+import { findVehicleById } from "../api/vehicleAPI";
 import { requireUser } from "../lib/auth";
-import type { Customer, Vehicle } from "../types";
+import { withDelay } from "../lib/delay";
+import type { Vehicle } from "../types";
 
-/** The vehicle (404 when missing), its owner, and its repair orders with their steps, newest first. */
-export async function vehicleHistoryLoader({ params }: LoaderFunctionArgs) {
-  requireUser();
-  const vehicle = await getOrNull<Vehicle>(`/vehicles/${encodeURIComponent(params.id ?? "")}`);
-  if (!vehicle) throw data(null, { status: 404, statusText: "Vehicle not found" });
-
+async function loadVehicleHistory(vehicle: Vehicle) {
   const [customer, allOrders, allSteps, users] = await Promise.all([
-    get<Customer>(`/customers/${encodeURIComponent(vehicle.customerId)}`),
+    getCustomer(vehicle.customerId),
     getRepairOrders(),
     getRepairSteps(),
     getPublicUsers(),
@@ -27,5 +26,13 @@ export async function vehicleHistoryLoader({ params }: LoaderFunctionArgs) {
         .sort((a, b) => a.startedAt.localeCompare(b.startedAt)),
     }));
 
-  return { vehicle, customer, orders, users };
+  return { customer, orders, users };
+}
+
+export async function vehicleHistoryLoader({ params }: LoaderFunctionArgs) {
+  requireUser();
+  const vehicle = await findVehicleById(params.id ?? "");
+  if (!vehicle) throw data(null, { status: 404, statusText: "Vehicle not found" });
+
+  return { vehicle, history: withDelay(() => loadVehicleHistory(vehicle)) };
 }

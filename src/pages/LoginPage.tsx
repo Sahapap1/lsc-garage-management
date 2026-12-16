@@ -3,7 +3,6 @@ import { Form, useActionData, useNavigation } from "react-router";
 import { Button, Card, CardContent, ErrorMessage, Input } from "../components/ui";
 import type { LoginActionData } from "../routes/auth";
 
-// loader / action: src/routes/auth.ts (loginLoader, loginAction).
 export default function LoginPage() {
   const result = useActionData<LoginActionData>();
   const navigation = useNavigation();

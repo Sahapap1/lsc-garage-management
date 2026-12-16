@@ -5,17 +5,13 @@ import { Button, Card, CardContent, CardHeader, CardTitle, DateTimeInput, ErrorM
 
 type Props = {
   step: NextStep;
-  /** The latest time already recorded on the order; the new time cannot be earlier. */
   minTime: string;
-  /** Error messages to show under each field. */
   errors?: { time?: string; note?: string };
   formError?: string;
   submitting?: boolean;
 };
 
-/** Form for the next workflow step: when it happened and, where needed, a note. Posts to the route action. */
 export default function RepairStepForm({ step, minTime, errors, formError, submitting }: Props) {
-  // Fixed when the form first shows, so re-renders keep the same default and max.
   const [now] = useState(() => new Date());
   return (
     <Card>

@@ -4,17 +4,11 @@ import { REPAIR_ORDER_STATUSES } from "../types";
 import { SearchBar, buttonVariants } from "./ui";
 
 type OrderFiltersProps = {
-  /** The current ?q= value. */
   query?: string;
-  /** Status filter, kept on the page (not sent in the URL). Leave out to hide the dropdown. */
   status?: string;
   onStatusChange?: (status: string) => void;
 };
 
-/**
- * Plate search + status filter for repair order lists.
- * Press Enter in the search box to send only ?q= to the loader; the status select has no name, so it is never sent.
- */
 export default function OrderFilters({ query = "", status = "all", onStatusChange }: OrderFiltersProps) {
   const { pathname } = useLocation();
 

@@ -1,13 +1,13 @@
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { Link, useLoaderData } from "react-router";
+import DeferredData from "../components/DeferredData";
 import OrderFilters from "../components/OrderFilters";
 import PageHeader from "../components/PageHeader";
 import { Card, CardContent, CardHeader, DataTable, EmptyState, StatusBadge, type DataTableColumn } from "../components/ui";
 import type { OrderRow } from "../types";
 import { formatDateTime, formatDuration } from "../lib/format";
-import { ordersLoader } from "../routes/repairOrders";
-
+import type { ordersLoader } from "../routes/repairOrders";
 
 const columns: DataTableColumn<OrderRow>[] = [
   {
@@ -31,7 +31,6 @@ const columns: DataTableColumn<OrderRow>[] = [
 export default function RepairOrdersPage() {
   const { orders, query } = useLoaderData<typeof ordersLoader>();
   const [status, setStatus] = useState("all");
-  const rows = status === "all" ? orders : orders.filter((o) => o.status === status);
 
   return (
     <>
@@ -39,13 +38,17 @@ export default function RepairOrdersPage() {
       <Card>
         <CardHeader><div className="flex-1"><OrderFilters query={query} status={status} onStatusChange={setStatus} /></div></CardHeader>
         <CardContent className="px-0 pb-3">
-          <DataTable
-            aria-label="Repair orders"
-            columns={columns}
-            rows={rows}
-            getRowKey={(r) => r.id}
-            empty={<EmptyState icon={ClipboardList} title="No repair orders found" description="Try another search or status filter." />}
-          />
+          <DeferredData resolve={orders} label="Searching repair orders…">
+            {(rows) => (
+              <DataTable
+                aria-label="Repair orders"
+                columns={columns}
+                rows={status === "all" ? rows : rows.filter((o) => o.status === status)}
+                getRowKey={(r) => r.id}
+                empty={<EmptyState icon={ClipboardList} title="No repair orders found" description="Try another search or status filter." />}
+              />
+            )}
+          </DeferredData>
         </CardContent>
       </Card>
     </>

@@ -1,29 +1,30 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Form, useActionData, useFetcher, useLoaderData, useNavigation } from "react-router";
+import { Form, Link, useActionData, useFetcher, useLoaderData, useNavigation } from "react-router";
+import DeferredData from "../components/DeferredData";
 import PageHeader from "../components/PageHeader";
 import {
   Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, DataTable, ErrorMessage, Input, Select,
+  buttonVariants,
 } from "../components/ui";
+import { useCurrentUser } from "../context/AppContext";
 import { MIN_PASSWORD_LENGTH, type UsersActionData, type usersLoader } from "../routes/users";
-import type { PublicUser, Role } from "../types";
+import type { PublicUser } from "../types";
 
-// loader / action: src/routes/users.ts (owner only).
 export default function UsersPage() {
-  const { users, currentUser } = useLoaderData<typeof usersLoader>();
+  const { users } = useLoaderData<typeof usersLoader>();
+  const currentUser = useCurrentUser();
   const result = useActionData<UsersActionData>();
   const navigation = useNavigation();
   const adding = navigation.state === "submitting" && navigation.formData?.get("intent") === "create";
 
   const createResult = result?.intent === "create" ? result : undefined;
   const createErrors = createResult && !createResult.ok ? createResult.errors : {};
-  // Clear the form after each successful add.
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (createResult?.ok) formRef.current?.reset();
   }, [createResult]);
 
-  const [editing, setEditing] = useState<PublicUser | null>(null);
   const [deleting, setDeleting] = useState<PublicUser | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -36,43 +37,51 @@ export default function UsersPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           <CardContent className="px-0 py-3">
-            <DataTable
-              aria-label="Users"
-              rows={users}
-              getRowKey={(u) => u.id}
-              columns={[
-                {
-                  key: "name", header: "Name",
-                  cell: (u) => (
-                    <span className="font-medium">
-                      {u.name}
-                      {u.id === currentUser.id && <span className="ml-2 text-xs font-normal text-ink-muted">(you)</span>}
-                    </span>
-                  ),
-                },
-                { key: "username", header: "Username", cell: (u) => <code className="text-ink-muted">{u.username}</code> },
-                { key: "role", header: "Role", cell: (u) => <Badge tone={u.role === "owner" ? "violet" : "sky"} className="capitalize">{u.role}</Badge> },
-                {
-                  key: "actions", header: <span className="sr-only">Actions</span>,
-                  cell: (u) => (
-                    <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" aria-label={`Edit ${u.name}`} onClick={() => { setNotice(null); setEditing(u); }}>
-                        <Pencil />
-                      </Button>
-                      <Button
-                        variant="ghost" size="sm" aria-label={`Delete ${u.name}`}
-                        className="hover:bg-danger-soft hover:text-danger"
-                        disabled={u.id === currentUser.id}
-                        title={u.id === currentUser.id ? "You cannot delete your own account" : undefined}
-                        onClick={() => { setNotice(null); setDeleting(u); }}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
-                  ),
-                },
-              ]}
-            />
+            <DeferredData resolve={users} label="Loading users…">
+              {(rows) => (
+                <DataTable
+                  aria-label="Users"
+                  rows={rows}
+                  getRowKey={(u) => u.id}
+                  columns={[
+                    {
+                      key: "name", header: "Name",
+                      cell: (u) => (
+                        <span className="font-medium">
+                          {u.name}
+                          {u.id === currentUser.id && <span className="ml-2 text-xs font-normal text-ink-muted">(you)</span>}
+                        </span>
+                      ),
+                    },
+                    { key: "username", header: "Username", cell: (u) => <code className="text-ink-muted">{u.username}</code> },
+                    { key: "role", header: "Role", cell: (u) => <Badge tone={u.role === "owner" ? "violet" : "sky"} className="capitalize">{u.role}</Badge> },
+                    {
+                      key: "actions", header: <span className="sr-only">Actions</span>,
+                      cell: (u) => (
+                        <div className="flex justify-end gap-1">
+                          <Link
+                            to={`/users/${u.id}/edit`}
+                            aria-label={`Edit ${u.name}`}
+                            className={buttonVariants({ variant: "ghost", size: "sm" })}
+                          >
+                            <Pencil />
+                          </Link>
+                          <Button
+                            variant="ghost" size="sm" aria-label={`Delete ${u.name}`}
+                            className="hover:bg-danger-soft hover:text-danger"
+                            disabled={u.id === currentUser.id}
+                            title={u.id === currentUser.id ? "You cannot delete your own account" : undefined}
+                            onClick={() => { setNotice(null); setDeleting(u); }}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </div>
+                      ),
+                    },
+                  ]}
+                />
+              )}
+            </DeferredData>
           </CardContent>
         </Card>
         <Card className="h-fit">
@@ -98,15 +107,6 @@ export default function UsersPage() {
         </Card>
       </div>
 
-      {editing && (
-        <EditUserDialog
-          key={editing.id}
-          user={editing}
-          isSelf={editing.id === currentUser.id}
-          onDone={(message) => { setEditing(null); setNotice(message); }}
-          onCancel={() => setEditing(null)}
-        />
-      )}
       {deleting && (
         <DeleteUserDialog
           key={deleting.id}
@@ -120,48 +120,6 @@ export default function UsersPage() {
 }
 
 type DialogProps = { user: PublicUser; onDone: (message: string) => void; onCancel: () => void };
-
-function EditUserDialog({ user, isSelf, onDone, onCancel }: DialogProps & { isSelf: boolean }) {
-  const fetcher = useFetcher<UsersActionData>();
-  const [name, setName] = useState(user.name);
-  const [role, setRole] = useState<Role>(user.role);
-  const [password, setPassword] = useState("");
-  const result = fetcher.state === "idle" ? fetcher.data : undefined;
-  const errors = result && !result.ok ? result.errors : {};
-
-  useEffect(() => {
-    if (result?.ok) onDone(result.message);
-  }, [result, onDone]);
-
-  return (
-    <ConfirmDialog
-      open
-      title={`Edit ${user.name}`}
-      description={<>Username <code>{user.username}</code> cannot be changed.</>}
-      confirmLabel="Save"
-      loading={fetcher.state !== "idle"}
-      onCancel={onCancel}
-      onConfirm={() => fetcher.submit({ intent: "update", id: user.id, name, role, password }, { method: "post" })}
-    >
-      <div className="grid gap-4">
-        {result && !result.ok && result.formError && <ErrorMessage message={result.formError} />}
-        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} required />
-        <Select
-          label="Role" value={role} onChange={(e) => setRole(e.target.value as Role)} error={errors.role}
-          disabled={isSelf} hint={isSelf ? "You cannot change your own role." : undefined}
-        >
-          <option value="staff">Staff</option>
-          <option value="owner">Owner</option>
-        </Select>
-        <Input
-          label="New password" type="password" autoComplete="new-password" value={password}
-          onChange={(e) => setPassword(e.target.value)} error={errors.password}
-          hint={`Leave empty to keep the current password. At least ${MIN_PASSWORD_LENGTH} characters.`}
-        />
-      </div>
-    </ConfirmDialog>
-  );
-}
 
 function DeleteUserDialog({ user, onDone, onCancel }: DialogProps) {
   const fetcher = useFetcher<UsersActionData>();

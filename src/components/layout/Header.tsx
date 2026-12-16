@@ -1,15 +1,11 @@
 import { Menu } from "lucide-react";
-import type { User } from "../../types";
+import { useApp, useAppDispatch } from "../../context/AppContext";
 import { Badge, Button } from "../ui";
 
-type Props = {
-  user: Omit<User, "password">;
-  menuOpen: boolean;
-  /** Opens the sidebar on small screens. */
-  onMenuClick: () => void;
-};
+export default function Header() {
+  const { user, menuOpen } = useApp();
+  const dispatch = useAppDispatch();
 
-export default function Header({ user, menuOpen, onMenuClick }: Props) {
   return (
     <header className="sticky top-0 z-30 mb-6 flex items-center gap-4 border-b border-line bg-surface/85 px-5 py-4 backdrop-blur lg:px-8">
       <Button
@@ -19,7 +15,7 @@ export default function Header({ user, menuOpen, onMenuClick }: Props) {
         aria-label="Open menu"
         aria-controls="main-sidebar"
         aria-expanded={menuOpen}
-        onClick={onMenuClick}
+        onClick={() => dispatch({ type: "menuOpened" })}
       >
         <Menu />
       </Button>

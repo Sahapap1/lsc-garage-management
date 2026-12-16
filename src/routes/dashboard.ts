@@ -1,17 +1,21 @@
-// Loader for "/" (Garage Overview): counts by status and every vehicle still in the garage.
-import { getOrderRows, isOpen } from "../lib/api";
+import { getOrderRows } from "../api/repairOrderAPI";
 import { requireUser } from "../lib/auth";
+import { withDelay } from "../lib/delay";
+import { isOpen } from "../lib/workflow";
 import { REPAIR_ORDER_STATUSES, type RepairOrderStatus } from "../types";
 
-export async function overviewLoader() {
-  requireUser();
+async function loadOverview() {
   const rows = await getOrderRows();
 
   const byStatus = Object.fromEntries(REPAIR_ORDER_STATUSES.map((s) => [s, 0])) as Record<RepairOrderStatus, number>;
   for (const row of rows) byStatus[row.status] += 1;
 
-  // Open orders, longest in the garage first.
   const inGarage = rows.filter(isOpen).sort((a, b) => a.receivedAt.localeCompare(b.receivedAt));
 
   return { stats: { inGarage: inGarage.length, byStatus }, inGarage };
+}
+
+export function overviewLoader() {
+  requireUser();
+  return { overview: withDelay(loadOverview) };
 }

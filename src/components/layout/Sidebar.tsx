@@ -1,6 +1,6 @@
 import { CarFront, ClipboardList, LayoutDashboard, LogOut, PlusCircle, Users, X, type LucideIcon } from "lucide-react";
 import { Form, NavLink } from "react-router";
-import type { PublicUser } from "../../types";
+import { useApp, useAppDispatch } from "../../context/AppContext";
 import { cn } from "../ui";
 
 const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean; ownerOnly?: boolean }[] = [
@@ -10,14 +10,10 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean; ownerOn
   { to: "/users", label: "Users", icon: Users, ownerOnly: true },
 ];
 
-type Props = {
-  user: PublicUser;
-  /** On small screens the sidebar is a drawer; open shows it. Always shown from lg up. */
-  open: boolean;
-  onClose: () => void;
-};
-
-export default function Sidebar({ user, open, onClose }: Props) {
+export default function Sidebar() {
+  const { user, menuOpen: open } = useApp();
+  const dispatch = useAppDispatch();
+  const onClose = () => dispatch({ type: "menuClosed" });
   const items = NAV.filter((item) => !item.ownerOnly || user.role === "owner");
   return (
     <>
@@ -72,7 +68,6 @@ export default function Sidebar({ user, open, onClose }: Props) {
           ))}
         </ul>
       </nav>
-      {/* The /logout action clears the signed-in user, then redirects to /login. */}
       <Form method="post" action="/logout">
         <button
           type="submit"

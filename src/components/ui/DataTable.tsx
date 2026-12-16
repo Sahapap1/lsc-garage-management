@@ -2,7 +2,6 @@ import type { Key, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export type DataTableColumn<T> = {
-  /** Unique id of the column. */
   key: string;
   header: ReactNode;
   cell: (row: T) => ReactNode;
@@ -14,11 +13,8 @@ export type DataTableProps<T> = {
   columns: DataTableColumn<T>[];
   rows: T[];
   getRowKey: (row: T) => Key;
-  /** Makes rows clickable (and focusable with the keyboard). */
   onRowClick?: (row: T) => void;
-  /** Shown in place of the rows when there are none. */
   empty?: ReactNode;
-  /** Visible caption, or a label for screen readers via `aria-label`. */
   caption?: ReactNode;
   "aria-label"?: string;
   className?: string;
@@ -26,7 +22,6 @@ export type DataTableProps<T> = {
 
 const alignClass = { left: "text-left", right: "text-right", center: "text-center" } as const;
 
-/** A simple, unsorted table. Filtering and paging belong to the page around it. */
 export function DataTable<T>({
   columns,
   rows,

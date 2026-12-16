@@ -1,25 +1,37 @@
-// Loader and action for /users (owner only): list, add, edit and delete users.
-import { data, type ActionFunctionArgs } from "react-router";
-import { ApiError, del, getPublicUsers, getRepairSteps, getUsers, patch, post, toPublicUser } from "../lib/api";
+import { data, redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
+import { ApiError } from "../api/client";
+import { getRepairSteps } from "../api/repairStepAPI";
+import {
+  createUser, deleteUser, findUserById, getPublicUsers, getUsers, toPublicUser, updateUser,
+} from "../api/userAPI";
 import { requireOwner, setCurrentUser } from "../lib/auth";
-import type { Role, User } from "../types";
+import type { Role } from "../types";
+import { fakeDelay, withDelay } from "../lib/delay";
 
 export type UserField = "name" | "username" | "password" | "role";
 
 export type UsersActionData =
-  | { ok: true; intent: "create" | "update" | "delete"; message: string }
+  | { ok: true; intent: "create" | "delete"; message: string }
   | { ok: false; intent: string; errors: Partial<Record<UserField, string>>; formError?: string };
+
+export type UserEditActionData = {
+  errors: Partial<Record<UserField, string>>;
+  formError?: string;
+};
 
 export const MIN_PASSWORD_LENGTH = 6;
 const ROLES: Role[] = ["owner", "staff"];
 
-/** Owner only (staff go to "/"); users without passwords, owners first then by name. */
-export async function usersLoader() {
-  const currentUser = requireOwner();
-  const users = (await getPublicUsers()).sort(
+async function loadUsers() {
+  const users = await getPublicUsers();
+  return users.sort(
     (a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === "owner" ? -1 : 1),
   );
-  return { users, currentUser };
+}
+
+export function usersLoader() {
+  requireOwner();
+  return { users: withDelay(loadUsers) };
 }
 
 const fail = (intent: string, errors: Partial<Record<UserField, string>>, formError?: string, status = 400) =>
@@ -63,7 +75,7 @@ export async function usersAction({ request }: ActionFunctionArgs) {
       if (!ROLES.includes(role)) errors.role = "Choose a role.";
       if (Object.keys(errors).length > 0) return fail(intent, errors);
 
-      await post<User>("/users", { username, password, name, role } satisfies Omit<User, "id">);
+      await createUser({ username, password, name, role });
       return { ok: true, intent, message: `Added ${name} (${username}).` } satisfies UsersActionData;
     }
 
@@ -71,36 +83,14 @@ export async function usersAction({ request }: ActionFunctionArgs) {
     const target = users.find((u) => u.id === id);
     if (!target) return fail(intent, {}, "That user no longer exists.", 404);
 
-    if (intent === "update") {
-      const name = text("name");
-      const role = text("role") as Role;
-      const password = String(form.get("password") ?? "");
-      const errors: Partial<Record<UserField, string>> = {};
-
-      const nameError = validateName(name);
-      if (nameError) errors.name = nameError;
-      if (!ROLES.includes(role)) errors.role = "Choose a role.";
-      else if (target.id === currentUser.id && role !== "owner") errors.role = "You cannot remove your own owner role.";
-      else if (target.role === "owner" && role !== "owner" && owners.length <= 1) errors.role = "There must be at least one owner.";
-      // Password is optional when editing: empty keeps the current one.
-      const passwordError = password ? validatePassword(password) : undefined;
-      if (passwordError) errors.password = passwordError;
-      if (Object.keys(errors).length > 0) return fail(intent, errors);
-
-      const updated = await patch<User>(`/users/${encodeURIComponent(id)}`, { name, role, ...(password && { password }) });
-      if (updated.id === currentUser.id) setCurrentUser(toPublicUser(updated));
-      return { ok: true, intent, message: `Saved ${updated.name}.` } satisfies UsersActionData;
-    }
-
     if (intent === "delete") {
       if (target.id === currentUser.id) return fail(intent, {}, "You cannot delete your own account.");
       if (target.role === "owner" && owners.length <= 1) return fail(intent, {}, "There must be at least one owner.");
-      // Repair timelines name who did each step, so keep users that appear in one.
       const steps = await getRepairSteps();
       if (steps.some((s) => s.startedBy === target.id || s.endedBy === target.id)) {
         return fail(intent, {}, `${target.name} has recorded repair steps, so the account is kept for the history.`);
       }
-      await del(`/users/${encodeURIComponent(id)}`);
+      await deleteUser(id);
       return { ok: true, intent, message: `Deleted ${target.name}.` } satisfies UsersActionData;
     }
 
@@ -108,5 +98,44 @@ export async function usersAction({ request }: ActionFunctionArgs) {
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     return fail(intent, {}, error.message, 502);
+  }
+}
+
+export async function userEditLoader({ params }: LoaderFunctionArgs) {
+  requireOwner();
+  const user = await findUserById(params.id ?? "");
+  if (!user) throw data(null, { status: 404, statusText: "User not found" });
+  return { user, ready: fakeDelay() };
+}
+
+export async function userEditAction({ request, params }: ActionFunctionArgs) {
+  const currentUser = requireOwner();
+  const form = await request.formData();
+  const name = String(form.get("name") ?? "").trim();
+  const role = String(form.get("role") ?? "").trim() as Role;
+  const password = String(form.get("password") ?? "");
+
+  try {
+    const users = await getUsers();
+    const target = users.find((u) => u.id === params.id);
+    if (!target) throw data(null, { status: 404, statusText: "User not found" });
+    const owners = users.filter((u) => u.role === "owner");
+
+    const errors: Partial<Record<UserField, string>> = {};
+    const nameError = validateName(name);
+    if (nameError) errors.name = nameError;
+    if (!ROLES.includes(role)) errors.role = "Choose a role.";
+    else if (target.id === currentUser.id && role !== "owner") errors.role = "You cannot remove your own owner role.";
+    else if (target.role === "owner" && role !== "owner" && owners.length <= 1) errors.role = "There must be at least one owner.";
+    const passwordError = password ? validatePassword(password) : undefined;
+    if (passwordError) errors.password = passwordError;
+    if (Object.keys(errors).length > 0) return data<UserEditActionData>({ errors }, { status: 400 });
+
+    const updated = await updateUser(target.id, { name, role, ...(password && { password }) });
+    if (updated.id === currentUser.id) setCurrentUser(toPublicUser(updated));
+    return redirect("/users");
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return data<UserEditActionData>({ errors: {}, formError: error.message }, { status: 502 });
   }
 }

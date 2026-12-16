@@ -7,13 +7,10 @@ export type StatCardProps = Omit<ComponentProps<"div">, "children"> & {
   label: ReactNode;
   value: ReactNode;
   icon?: LucideIcon;
-  /** Small text under the value, e.g. "+3 today". */
   hint?: ReactNode;
-  /** Highlighted cards use the accent gradient. */
   highlight?: boolean;
 };
 
-/** A single headline number for a dashboard. */
 export function StatCard({ label, value, icon: Icon, hint, highlight = false, className, ...props }: StatCardProps) {
   return (
     <Card

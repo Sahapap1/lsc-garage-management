@@ -4,7 +4,6 @@ import { cn } from "../../lib/cn";
 
 type StateProps = { className?: string };
 
-/** Spinner with a label, for content that is still loading. */
 export function LoadingState({ label = "Loading…", className }: StateProps & { label?: ReactNode }) {
   return (
     <div role="status" className={cn("flex flex-col items-center justify-center gap-3 py-12 text-ink-muted", className)}>
@@ -14,7 +13,6 @@ export function LoadingState({ label = "Loading…", className }: StateProps & {
   );
 }
 
-/** An error box with an optional action such as "Try again". */
 export function ErrorMessage({
   title = "Something went wrong",
   message,
@@ -33,7 +31,6 @@ export function ErrorMessage({
   );
 }
 
-/** Placeholder for a list or page that has nothing to show yet. */
 export function EmptyState({
   icon: Icon = Inbox,
   title,

@@ -1,36 +1,25 @@
-// Action for /check-in: validate, find or create customer and vehicle, open a repair order.
 import { data, redirect, type ActionFunctionArgs } from "react-router";
-import {
-  ApiError,
-  findCustomerByPhone,
-  findOpenOrderForVehicle,
-  findVehicleByPlate,
-  nextRepairOrderNumber,
-  normalizePhone,
-  patch,
-  plateKey,
-  post,
-} from "../lib/api";
+import { ApiError } from "../api/client";
+import { createCustomer, findCustomerByPhone } from "../api/customerAPI";
+import { createRepairOrder, findOpenOrderForVehicle, nextRepairOrderNumber } from "../api/repairOrderAPI";
+import { createRepairStep } from "../api/repairStepAPI";
+import { createVehicle, findVehicleByPlate, updateVehicle } from "../api/vehicleAPI";
 import { requireUser } from "../lib/auth";
-import type { Customer, RepairOrder, RepairStep, Vehicle } from "../types";
+import { normalizePhone, plateKey } from "../lib/normalize";
 
 export type CheckInField =
   | "customerName" | "phone" | "plateNumber" | "brand" | "model" | "year" | "problem" | "receivedAt";
 
 export type CheckInActionData = {
   errors: Partial<Record<CheckInField, string>>;
-  /** A problem that is not about one field, e.g. the API failed. */
   formError?: string;
 };
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-/** Allow a little clock drift between "now" in the form and "now" here. */
 const FUTURE_TOLERANCE_MS = 60 * 1000;
 
-/** Thai mobile (06/08/09 + 8 digits) or landline (02–07 + 7 digits). */
 export const isThaiPhone = (digits: string) => /^0[689]\d{8}$/.test(digits) || /^0[2-7]\d{7}$/.test(digits);
 
-/** "1กข 1234" / "1กข1234" → "1กข-1234"; null when it is not a Thai plate. */
 export function normalizePlate(input: string): string | null {
   const match = /^(\d{0,2}[ก-ฮ]{1,3})(\d{1,4})$/.exec(plateKey(input.trim()));
   return match ? `${match[1]}-${match[2]}` : null;
@@ -114,7 +103,6 @@ export async function checkInAction({ request }: ActionFunctionArgs) {
 
 async function openRepairOrder(values: Values, userId: string) {
 
-  // 1. Refuse a vehicle that is still in the garage (before creating anything).
   let vehicle = await findVehicleByPlate(values.plateNumber);
   if (vehicle) {
     const open = await findOpenOrderForVehicle(vehicle.id);
@@ -126,14 +114,12 @@ async function openRepairOrder(values: Values, userId: string) {
     }
   }
 
-  // 2. Customer by phone, created when new.
   const customer =
     (await findCustomerByPhone(values.phone)) ??
-    (await post<Customer>("/customers", { name: values.customerName, phone: values.phone }));
+    (await createCustomer({ name: values.customerName, phone: values.phone }));
 
-  // 3. Vehicle by plate, created when new; a returning vehicle moves to this customer if it changed hands.
   if (!vehicle) {
-    vehicle = await post<Vehicle>("/vehicles", {
+    vehicle = await createVehicle({
       customerId: customer.id,
       plateNumber: values.plateNumber,
       brand: values.brand,
@@ -141,11 +127,10 @@ async function openRepairOrder(values: Values, userId: string) {
       ...(values.year !== undefined && { year: values.year }),
     });
   } else if (vehicle.customerId !== customer.id) {
-    vehicle = await patch<Vehicle>(`/vehicles/${vehicle.id}`, { customerId: customer.id });
+    vehicle = await updateVehicle(vehicle.id, { customerId: customer.id });
   }
 
-  // 4. Repair order + its check-in step.
-  const order = await post<RepairOrder>("/repairOrders", {
+  const order = await createRepairOrder({
     number: await nextRepairOrderNumber(),
     vehicleId: vehicle.id,
     customerId: customer.id,
@@ -153,9 +138,9 @@ async function openRepairOrder(values: Values, userId: string) {
     status: "Received",
     receivedAt: values.receivedAt,
     closedAt: null,
-  } satisfies Omit<RepairOrder, "id">);
+  });
 
-  await post<RepairStep>("/repairSteps", {
+  await createRepairStep({
     repairOrderId: order.id,
     kind: "check-in",
     startedAt: values.receivedAt,
@@ -163,7 +148,7 @@ async function openRepairOrder(values: Values, userId: string) {
     startedBy: userId,
     endedBy: userId,
     note: null,
-  } satisfies Omit<RepairStep, "id">);
+  });
 
   return redirect(`/repair-orders/${order.id}`);
 }

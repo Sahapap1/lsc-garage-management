@@ -9,7 +9,6 @@ type Props = {
   users: Pick<User, "id" | "name">[];
 };
 
-/** The workflow steps of one Repair Order: check-in, inspection, repair, delivery (or cancellation). */
 export default function RepairTimeline({ order, steps, users }: Props) {
   const who = (id: string | null) => users.find((u) => u.id === id)?.name ?? "—";
   const step = (kind: StepKind) => steps.find((s) => s.kind === kind);

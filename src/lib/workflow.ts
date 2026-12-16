@@ -1,20 +1,12 @@
-// The Repair Order workflow: which step comes next, given the order's status and its steps.
-//   Received   → Start inspection
-//   Inspecting → Finish inspection (result)  → Start repair
-//   Repairing  → Complete repair (work done)
-//   Completed  → Deliver vehicle
-//   Delivered / Cancelled → nothing (closed)
 import { CLOSED_STATUSES, type RepairOrder, type RepairStep } from "../types";
 
 export type NextStepKey = "start-inspection" | "finish-inspection" | "start-repair" | "complete-repair" | "deliver";
 
 export type NextStep = {
   key: NextStepKey;
-  /** Button and heading, e.g. "Start inspection". */
   label: string;
   description: string;
   timeLabel: string;
-  /** Label of the note field; leave out for steps without a note. */
   noteLabel?: string;
   noteRequired?: boolean;
 };
@@ -60,7 +52,8 @@ const STEPS: Record<NextStepKey, NextStep> = {
 
 export const isClosed = (order: RepairOrder) => CLOSED_STATUSES.includes(order.status);
 
-/** The step that comes next for this order, or null when the order is closed. */
+export const isOpen = (order: RepairOrder) => !isClosed(order);
+
 export function nextStep(order: RepairOrder, steps: RepairStep[]): NextStep | null {
   const find = (kind: RepairStep["kind"]) => steps.find((s) => s.kind === kind);
   switch (order.status) {
@@ -77,7 +70,6 @@ export function nextStep(order: RepairOrder, steps: RepairStep[]): NextStep | nu
   }
 }
 
-/** The latest moment recorded on the order (received time or any step start/end). A new step cannot be earlier. */
 export function lastRecordedTime(order: RepairOrder, steps: RepairStep[]): string {
   return [order.receivedAt, ...steps.flatMap((s) => [s.startedAt, s.endedAt])]
     .filter((t): t is string => t !== null)

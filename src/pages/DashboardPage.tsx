@@ -1,5 +1,6 @@
 import { ArrowUpRight, Car, CircleCheck, ClipboardCheck, Inbox, PlusCircle, Wrench } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
+import DeferredData from "../components/DeferredData";
 import PageHeader from "../components/PageHeader";
 import {
   Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState, StatCard, StatusBadge, buttonVariants,
@@ -28,7 +29,7 @@ const columns: DataTableColumn<OrderRow>[] = [
 ];
 
 export default function DashboardPage() {
-  const { stats, inGarage } = useLoaderData<typeof overviewLoader>();
+  const { overview } = useLoaderData<typeof overviewLoader>();
   return (
     <>
       <PageHeader
@@ -37,13 +38,17 @@ export default function DashboardPage() {
         actions={<Link to="/check-in" className={buttonVariants({ variant: "highlight" })}><PlusCircle /> Check in vehicle</Link>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard highlight label="Vehicles in garage" value={stats.inGarage} icon={Car} hint="Open repair orders" />
-        <StatCard label="Received" value={stats.byStatus.Received} icon={Inbox} hint="Waiting for inspection" />
-        <StatCard label="Inspecting" value={stats.byStatus.Inspecting} icon={ClipboardCheck} />
-        <StatCard label="Repairing" value={stats.byStatus.Repairing} icon={Wrench} />
-        <StatCard label="Completed" value={stats.byStatus.Completed} icon={CircleCheck} hint="Ready for pickup" />
-      </div>
+      <DeferredData resolve={overview}>
+        {({ stats }) => (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <StatCard highlight label="Vehicles in garage" value={stats.inGarage} icon={Car} hint="Open repair orders" />
+            <StatCard label="Received" value={stats.byStatus.Received} icon={Inbox} hint="Waiting for inspection" />
+            <StatCard label="Inspecting" value={stats.byStatus.Inspecting} icon={ClipboardCheck} />
+            <StatCard label="Repairing" value={stats.byStatus.Repairing} icon={Wrench} />
+            <StatCard label="Completed" value={stats.byStatus.Completed} icon={CircleCheck} hint="Ready for pickup" />
+          </div>
+        )}
+      </DeferredData>
 
       <Card className="mt-6">
         <CardHeader>
@@ -51,13 +56,17 @@ export default function DashboardPage() {
           <Link to="/repair-orders" className="text-sm font-medium text-accent-text hover:underline">All repair orders →</Link>
         </CardHeader>
         <CardContent className="px-0 pb-3">
-          <DataTable
-            aria-label="Vehicles in garage"
-            columns={columns}
-            rows={inGarage}
-            getRowKey={(r) => r.id}
-            empty={<EmptyState icon={Car} title="No vehicles in the garage" description="Checked-in vehicles show here until they are delivered or cancelled." />}
-          />
+          <DeferredData resolve={overview}>
+            {({ inGarage }) => (
+              <DataTable
+                aria-label="Vehicles in garage"
+                columns={columns}
+                rows={inGarage}
+                getRowKey={(r) => r.id}
+                empty={<EmptyState icon={Car} title="No vehicles in the garage" description="Checked-in vehicles show here until they are delivered or cancelled." />}
+              />
+            )}
+          </DeferredData>
         </CardContent>
       </Card>
     </>

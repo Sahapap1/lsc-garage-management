@@ -1,17 +1,12 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "./cn";
 
-/** Props shared by every form control: label, helper text and error message. */
 export type FieldProps = {
-  /** Visible label. Strongly recommended: without it, pass `aria-label`. */
   label?: ReactNode;
-  /** Helper text shown under the control while there is no error. */
   hint?: ReactNode;
-  /** Error message. Marks the control invalid and replaces the hint. */
   error?: ReactNode;
 };
 
-/** Wires ids and ARIA attributes between a control and its label/hint/error. */
 export function useField(
   { hint, error }: FieldProps,
   id: string | undefined,
@@ -33,7 +28,6 @@ export function useField(
   };
 }
 
-/** Lays out label, control and message. Used by Input, Textarea and Select. */
 export function Field({
   label,
   hint,
@@ -76,7 +70,6 @@ export function Field({
   );
 }
 
-/** Base look shared by text-like controls. */
 export const controlClasses = cn(
   "w-full rounded-lg border border-line bg-surface-sunken px-4 text-sm text-ink",
   "placeholder:text-ink-subtle",

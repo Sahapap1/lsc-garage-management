@@ -4,24 +4,22 @@ import PageHeader from "../components/PageHeader";
 import {
   Button, Card, CardContent, CardFooter, CardHeader, CardTitle, DateTimeInput, ErrorMessage, Input, Textarea, buttonVariants,
 } from "../components/ui";
-import { findCustomerByPhone, findOpenOrderForVehicle, findVehicleByPlate, normalizePhone } from "../lib/api";
+import { findCustomerByPhone } from "../api/customerAPI";
+import { findOpenOrderForVehicle } from "../api/repairOrderAPI";
+import { findVehicleByPlate } from "../api/vehicleAPI";
+import { normalizePhone } from "../lib/normalize";
 import type { CheckInActionData } from "../routes/checkIn";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-// action: checkInAction (src/routes/checkIn.ts) validates, finds or creates the customer (by phone)
-// and vehicle (by plate), refuses a vehicle with an open repair order, creates the repair order
-// ("Received") with its "check-in" step, then redirects to /repair-orders/:id.
 export default function CheckInPage() {
   const result = useActionData<CheckInActionData>();
   const navigation = useNavigation();
   const submitting = navigation.state === "submitting" && navigation.formAction === "/check-in";
   const errors = result?.errors ?? {};
 
-  // Fixed for this visit: the picker's default and its allowed range.
   const [now] = useState(() => new Date());
 
-  // (Extra) Fill in a returning customer's name and a known vehicle from what is on record.
   const nameRef = useRef<HTMLInputElement>(null);
   const brandRef = useRef<HTMLInputElement>(null);
   const modelRef = useRef<HTMLInputElement>(null);
@@ -38,7 +36,6 @@ export default function CheckInPage() {
       if (nameRef.current && !nameRef.current.value.trim()) nameRef.current.value = customer.name;
       setPhoneHint(<>Returning customer: <strong>{customer.name}</strong></>);
     } catch {
-      // The lookup is only a convenience; the action checks again.
     }
   }
 
@@ -61,7 +58,6 @@ export default function CheckInPage() {
           : <>Known vehicle: <strong>{vehicle.brand} {vehicle.model}</strong></>,
       );
     } catch {
-      // See lookUpCustomer.
     }
   }
 

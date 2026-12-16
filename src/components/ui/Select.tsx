@@ -5,16 +5,10 @@ import { Field, controlClasses, useField, type FieldProps } from "../../lib/fiel
 
 export type SelectProps = ComponentProps<"select"> &
   FieldProps & {
-    /**
-     * Text of an empty first option (value ""). With `required`, the form
-     * will not submit until the user picks a real option.
-     */
     placeholder?: string;
-    /** Class for the wrapper holding label, select and message. */
     wrapperClassName?: string;
   };
 
-/** A styled native `<select>`. Put `<option>`s in `children`. */
 export function Select({
   label,
   hint,
@@ -32,7 +26,6 @@ export function Select({
     id,
     describedBy,
   );
-  // Without a value, start on the placeholder instead of the first real option.
   const defaultValue =
     placeholder !== undefined &&
     props.value === undefined &&

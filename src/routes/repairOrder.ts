@@ -1,26 +1,42 @@
-// Loader and action for /repair-orders/:id: show one order, save its next step, or cancel it (owner only).
 import { data, redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
-import { ApiError, getOrderDetail, patch, post } from "../lib/api";
+import { ApiError } from "../api/client";
+import { getCustomer } from "../api/customerAPI";
+import { findRepairOrderById, getOrderDetail, updateRepairOrder } from "../api/repairOrderAPI";
+import { createRepairStep, getRepairSteps, updateRepairStep } from "../api/repairStepAPI";
+import { getPublicUsers } from "../api/userAPI";
+import { getVehicle } from "../api/vehicleAPI";
 import { requireUser } from "../lib/auth";
 import { isClosed, lastRecordedTime, nextStep, type NextStepKey } from "../lib/workflow";
 import type { RepairOrder, RepairOrderStatus, RepairStep } from "../types";
+import { withDelay } from "../lib/delay";
 
 export type RepairOrderActionData = {
   intent: "step" | "cancel";
   errors: { time?: string; note?: string; reason?: string };
-  /** A problem that is not about one field, e.g. the order changed or the API failed. */
   formError?: string;
 };
 
-/** Allow a little clock drift between "now" in the form and "now" here. */
 const FUTURE_TOLERANCE_MS = 60 * 1000;
 const MAX_NOTE = 1000;
 
+async function loadOrderDetail(order: RepairOrder) {
+  const [vehicle, customer, allSteps, users] = await Promise.all([
+    getVehicle(order.vehicleId),
+    getCustomer(order.customerId),
+    getRepairSteps(),
+    getPublicUsers(),
+  ]);
+  const steps = allSteps
+    .filter((s) => s.repairOrderId === order.id)
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+  return { vehicle, customer, steps, users, next: nextStep(order, steps) };
+}
+
 export async function repairOrderLoader({ params }: LoaderFunctionArgs) {
-  const currentUser = requireUser();
-  const detail = await getOrderDetail(params.id ?? "");
-  if (!detail) throw data(null, { status: 404, statusText: "Repair order not found" });
-  return { ...detail, currentUser, next: nextStep(detail.order, detail.steps) };
+  requireUser();
+  const order = await findRepairOrderById(params.id ?? "");
+  if (!order) throw data(null, { status: 404, statusText: "Repair order not found" });
+  return { order, detail: withDelay(() => loadOrderDetail(order)) };
 }
 
 const fail = (intent: RepairOrderActionData["intent"], errors: RepairOrderActionData["errors"], formError?: string, status = 400) =>
@@ -46,7 +62,6 @@ export async function repairOrderAction({ request, params }: ActionFunctionArgs)
       return redirect(`/repair-orders/${order.id}`);
     }
 
-    // The form says which step it was showing; if someone else moved the order on, refuse.
     const next = nextStep(order, steps);
     if (!next || form.get("step") !== next.key) {
       return fail(intent, {}, "This repair order was updated by someone else. Check the timeline and try again.", 409);
@@ -67,7 +82,6 @@ export async function repairOrderAction({ request, params }: ActionFunctionArgs)
 
     if (Object.keys(errors).length > 0) return fail(intent, errors);
 
-    // A minute-precision time equal to the previous step's minute is clamped so the order stays chronological.
     const at = new Date(Math.max(time!.getTime(), new Date(previous).getTime())).toISOString();
     await saveStep(next.key, order, steps, at, note || null, user.id);
     return redirect(`/repair-orders/${order.id}`);
@@ -78,10 +92,10 @@ export async function repairOrderAction({ request, params }: ActionFunctionArgs)
 }
 
 const setStatus = (order: RepairOrder, status: RepairOrderStatus, closedAt: string | null = order.closedAt) =>
-  patch<RepairOrder>(`/repairOrders/${order.id}`, { status, closedAt });
+  updateRepairOrder(order.id, { status, closedAt });
 
 const startStep = (orderId: string, kind: RepairStep["kind"], at: string, userId: string, note: string | null = null, instant = false) =>
-  post<RepairStep>("/repairSteps", {
+  createRepairStep({
     repairOrderId: orderId,
     kind,
     startedAt: at,
@@ -89,12 +103,12 @@ const startStep = (orderId: string, kind: RepairStep["kind"], at: string, userId
     startedBy: userId,
     endedBy: instant ? userId : null,
     note,
-  } satisfies Omit<RepairStep, "id">);
+  });
 
 async function endStep(steps: RepairStep[], kind: RepairStep["kind"], at: string, userId: string, note: string | null) {
   const step = steps.find((s) => s.kind === kind && s.endedAt === null);
   if (!step) throw new ApiError(409, `No ${kind} in progress for this order.`);
-  await patch<RepairStep>(`/repairSteps/${step.id}`, { endedAt: at, endedBy: userId, note });
+  await updateRepairStep(step.id, { endedAt: at, endedBy: userId, note });
 }
 
 async function saveStep(key: NextStepKey, order: RepairOrder, steps: RepairStep[], at: string, note: string | null, userId: string) {
@@ -105,7 +119,7 @@ async function saveStep(key: NextStepKey, order: RepairOrder, steps: RepairStep[
       return;
     case "finish-inspection":
       await endStep(steps, "inspection", at, userId, note);
-      return; // stays Inspecting until the repair starts
+      return;
     case "start-repair":
       await startStep(order.id, "repair", at, userId);
       await setStatus(order, "Repairing");

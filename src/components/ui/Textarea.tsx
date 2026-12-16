@@ -4,7 +4,6 @@ import { Field, controlClasses, useField, type FieldProps } from "../../lib/fiel
 
 export type TextareaProps = ComponentProps<"textarea"> &
   FieldProps & {
-    /** Class for the wrapper holding label, textarea and message. */
     wrapperClassName?: string;
   };
 

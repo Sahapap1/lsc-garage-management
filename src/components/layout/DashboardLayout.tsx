@@ -1,34 +1,43 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Outlet, useLoaderData, useLocation } from "react-router";
+import { AppProvider, useApp, useAppDispatch } from "../../context/AppContext";
 import type { dashboardLoader } from "../../routes/auth";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
-// loader: dashboardLoader (src/routes/auth.ts) sends signed-out users to /login.
 export default function DashboardLayout() {
   const { user } = useLoaderData<typeof dashboardLoader>();
+
+  return (
+    <AppProvider user={user}>
+      <LayoutContent />
+    </AppProvider>
+  );
+}
+
+function LayoutContent() {
+  const { menuOpen } = useApp();
+  const dispatch = useAppDispatch();
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Close the mobile menu after moving to another page.
-  const [lastPath, setLastPath] = useState(pathname);
-  if (pathname !== lastPath) {
-    setLastPath(pathname);
-    setMenuOpen(false);
-  }
+  useEffect(() => {
+    dispatch({ type: "menuClosed" });
+  }, [pathname, dispatch]);
 
-  // Escape closes it too.
   useEffect(() => {
     if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dispatch({ type: "menuClosed" });
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [menuOpen, dispatch]);
+
   return (
     <div className="flex min-h-screen">
-      <Sidebar user={user} open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Sidebar />
       <div className="min-w-0 flex-1">
-        <Header user={user} menuOpen={menuOpen} onMenuClick={() => setMenuOpen(true)} />
+        <Header />
         <main className="mx-auto max-w-7xl px-5 pb-12 lg:px-8">
           <Outlet />
         </main>
