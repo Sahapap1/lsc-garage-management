@@ -47,6 +47,11 @@
       "id": "c5",
       "name": "วิชัย ทองดี",
       "phone": "0901112233"
+    },
+    {
+      "name": "sahapap",
+      "phone": "0819999999",
+      "id": "GWmOG4marNQ"
     }
   ],
   "vehicles": [
@@ -97,6 +102,14 @@
       "brand": "Ford",
       "model": "Ranger",
       "year": 2023
+    },
+    {
+      "customerId": "GWmOG4marNQ",
+      "plateNumber": "1กร-4040",
+      "brand": "้honda",
+      "model": "y",
+      "year": 2026,
+      "id": "i0-3CTsRjPA"
     }
   ],
   "repairOrders": [
@@ -170,6 +183,16 @@
       "status": "Inspecting",
       "receivedAt": "2026-12-09T18:32:59.010Z",
       "closedAt": null
+    },
+    {
+      "number": "RO-0008",
+      "vehicleId": "i0-3CTsRjPA",
+      "customerId": "GWmOG4marNQ",
+      "problem": "รถเสียสตาร์ทไม่ติด",
+      "status": "Delivered",
+      "receivedAt": "2026-12-16T10:54:00.000Z",
+      "closedAt": "2026-12-16T14:42:00.000Z",
+      "id": "r9_BSeiF5L0"
     }
   ],
   "repairSteps": [
@@ -352,6 +375,47 @@
       "startedBy": "u2",
       "endedBy": "u3",
       "note": "Paint scratched to primer on rear bumper; no structural damage."
+    },
+    {
+      "repairOrderId": "r9_BSeiF5L0",
+      "kind": "check-in",
+      "startedAt": "2026-12-16T10:54:00.000Z",
+      "endedAt": "2026-12-16T10:54:00.000Z",
+      "startedBy": "u1",
+      "endedBy": "u1",
+      "note": null,
+      "id": "iH2_6hZJDWk"
+    },
+    {
+      "repairOrderId": "r9_BSeiF5L0",
+      "kind": "inspection",
+      "startedAt": "2026-12-16T14:42:00.000Z",
+      "endedAt": "2026-12-16T14:42:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": "dsfefef",
+      "id": "lCjVu755ctg"
+    },
+    {
+      "repairOrderId": "r9_BSeiF5L0",
+      "kind": "repair",
+      "startedAt": "2026-12-16T14:42:00.000Z",
+      "endedAt": "2026-12-16T14:42:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": "asdf",
+      "id": "WtneLIFeAkY"
+    },
+    {
+      "repairOrderId": "r9_BSeiF5L0",
+      "kind": "delivery",
+      "startedAt": "2026-12-16T14:42:00.000Z",
+      "endedAt": "2026-12-16T14:42:00.000Z",
+      "startedBy": "u2",
+      "endedBy": "u2",
+      "note": null,
+      "id": "sCK3iAyB5Ro"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

@@ -1,18 +1,16 @@
 import { Car, Phone } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import PageHeader from "../components/PageHeader";
 import RepairTimeline from "../components/repair/RepairTimeline";
-import { Card, CardContent, CardHeader, CardTitle, StatusBadge } from "../components/ui";
-import { sampleUsers, sampleVehicleHistory } from "../data/sampleData";
+import { Card, CardContent, CardHeader, CardTitle, EmptyState, StatusBadge } from "../components/ui";
 import { formatDate, formatDuration, formatPhone } from "../lib/format";
-
-// TODO(team): loader — the vehicle (by :id), its owner, and all its repair orders with their steps, newest first.
-const { vehicle, customer, orders } = sampleVehicleHistory;
+import type { vehicleHistoryLoader } from "../routes/vehicles";
 
 export default function VehicleHistoryPage() {
+  const { vehicle, customer, orders, users } = useLoaderData<typeof vehicleHistoryLoader>();
   return (
     <>
-      <PageHeader title={`${vehicle.plateNumber} · Repair history`} description={`${orders.length} repair orders, newest first.`} />
+      <PageHeader title={`${vehicle.plateNumber} · Repair history`} description={`${orders.length} repair order${orders.length === 1 ? "" : "s"}, newest first.`} />
       <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Card className="h-fit">
           <CardContent className="space-y-4 p-6 text-sm">
@@ -32,6 +30,9 @@ export default function VehicleHistoryPage() {
         </Card>
 
         <div className="space-y-6">
+          {orders.length === 0 && (
+            <Card><EmptyState icon={Car} title="No repair orders yet" description="This vehicle has not been repaired here." /></Card>
+          )}
           {orders.map(({ order, steps }) => (
             <Card key={order.id}>
               <CardHeader>
@@ -44,7 +45,7 @@ export default function VehicleHistoryPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <RepairTimeline order={order} steps={steps} users={sampleUsers} />
+                <RepairTimeline order={order} steps={steps} users={users} />
               </CardContent>
             </Card>
           ))}

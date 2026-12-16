@@ -10,7 +10,11 @@ import UsersPage from "./pages/UsersPage";
 import VehicleHistoryPage from "./pages/VehicleHistoryPage";
 import { dashboardLoader, loginAction, loginLoader, logoutAction } from "./routes/auth";
 import { checkInAction } from "./routes/checkIn";
+import { overviewLoader } from "./routes/dashboard";
 import { usersAction, usersLoader } from "./routes/users";
+import { repairOrderAction, repairOrderLoader } from "./routes/repairOrder";
+import { ordersLoader } from "./routes/repairOrders";
+import { vehicleHistoryLoader } from "./routes/vehicles";
 
 // Loaders and actions live in src/routes/*.ts (one file per area) and are wired up here.
 // Guard a page with requireUser() / requireOwner() from src/lib/auth.ts.
@@ -23,11 +27,11 @@ export const router = createBrowserRouter([
     loader: dashboardLoader,
     ErrorBoundary: RouteError,
     children: [
-      { index: true, Component: DashboardPage },
+      { index: true, Component: DashboardPage, loader: overviewLoader },
       { path: "check-in", Component: CheckInPage, action: checkInAction },
-      { path: "repair-orders", Component: RepairOrdersPage },
-      { path: "repair-orders/:id", Component: RepairOrderPage },
-      { path: "vehicles/:id", Component: VehicleHistoryPage },
+      { path: "repair-orders", Component: RepairOrdersPage, loader: ordersLoader },
+      { path: "repair-orders/:id", Component: RepairOrderPage, loader: repairOrderLoader, action: repairOrderAction },
+      { path: "vehicles/:id", Component: VehicleHistoryPage, loader: vehicleHistoryLoader },
       { path: "users", Component: UsersPage, loader: usersLoader, action: usersAction },
     ],
   },

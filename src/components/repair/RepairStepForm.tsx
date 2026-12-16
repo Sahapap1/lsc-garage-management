@@ -1,43 +1,54 @@
-import { Button, Card, CardContent, CardHeader, CardTitle, DateTimeInput, Textarea } from "../ui";
+import { useState } from "react";
+import { Form } from "react-router";
+import type { NextStep } from "../../lib/workflow";
+import { Button, Card, CardContent, CardHeader, CardTitle, DateTimeInput, ErrorMessage, Textarea } from "../ui";
 
 type Props = {
-  /** e.g. "Start inspection", "Complete repair", "Deliver vehicle". */
-  label: string;
-  description: string;
-  /** e.g. "Started at", "Finished at". */
-  timeLabel: string;
-  /** Label of a required note, e.g. "Inspection result". Leave out for steps without one. */
-  noteLabel?: string;
+  step: NextStep;
+  /** The latest time already recorded on the order; the new time cannot be earlier. */
+  minTime: string;
   /** Error messages to show under each field. */
   errors?: { time?: string; note?: string };
+  formError?: string;
+  submitting?: boolean;
 };
 
-/** Form for the next workflow step: when it happened and, where needed, a note. */
-export default function RepairStepForm({ label, description, timeLabel, noteLabel, errors }: Props) {
+/** Form for the next workflow step: when it happened and, where needed, a note. Posts to the route action. */
+export default function RepairStepForm({ step, minTime, errors, formError, submitting }: Props) {
+  // Fixed when the form first shows, so re-renders keep the same default and max.
+  const [now] = useState(() => new Date());
   return (
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Next step: {label}</CardTitle>
-          <p className="mt-0.5 text-sm text-ink-muted">{description}</p>
+          <CardTitle>Next step: {step.label}</CardTitle>
+          <p className="mt-0.5 text-sm text-ink-muted">{step.description}</p>
         </div>
       </CardHeader>
-      {/* TODO(team): <Form method="post"> + a route action that saves the step and validates the time. */}
-      <form method="post" noValidate>
+      <Form method="post" noValidate>
+        <input type="hidden" name="intent" value="step" />
+        <input type="hidden" name="step" value={step.key} />
         <CardContent className="grid gap-4">
+          {formError && <ErrorMessage title="Could not save this step" message={formError} />}
           <DateTimeInput
-            label={timeLabel}
+            label={step.timeLabel}
             name="time"
+            defaultValue={now}
+            min={minTime}
+            max={now}
             hint="Cannot be in the future or before the previous step."
             error={errors?.time}
             required
+            wrapperClassName="sm:max-w-xs"
           />
-          {noteLabel && <Textarea label={noteLabel} name="note" rows={3} error={errors?.note} required />}
+          {step.noteLabel && (
+            <Textarea label={step.noteLabel} name="note" rows={3} maxLength={1000} error={errors?.note} required={step.noteRequired} />
+          )}
           <div className="flex justify-end">
-            <Button type="submit">{label}</Button>
+            <Button type="submit" loading={submitting}>{step.label}</Button>
           </div>
         </CardContent>
-      </form>
+      </Form>
     </Card>
   );
 }

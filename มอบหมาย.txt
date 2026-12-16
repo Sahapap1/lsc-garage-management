@@ -77,10 +77,10 @@ Auth (`requireOwner()`)
 
 #5 [Repair Orders] หน้ารายการ + ค้นหา/กรองสถานะ
 -- งาน
-- [ ] `RepairOrdersPage` loader: ทุก repair order (เปิดและปิดแล้ว) พร้อม vehicle และ customer
-- [ ] กรองด้วย `?q=` (ทะเบียน / รุ่น) และ `?status=` (`open`, `all`, หรือสถานะใดสถานะหนึ่ง)
-- [ ] `OrderFilters`: เปลี่ยนเป็น `<Form method="get">` และ submit เมื่อเปลี่ยนค่า
-- [ ] Empty state เมื่อไม่พบรายการ
+- [x] `RepairOrdersPage` loader: ทุก repair order (เปิดและปิดแล้ว) พร้อม vehicle และ customer
+- [x] กรองด้วย `?q=` (ทะเบียน / รุ่น) และ `?status=` (`open`, `all`, หรือสถานะใดสถานะหนึ่ง)
+- [x] `OrderFilters`: เปลี่ยนเป็น `<Form method="get">` และ submit เมื่อเปลี่ยนค่า
+- [x] Empty state เมื่อไม่พบรายการ
 
 -- ไฟล์
 `src/pages/RepairOrdersPage.tsx`, `src/components/OrderFilters.tsx`

@@ -1,18 +1,25 @@
-import { ClipboardList } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowUpRight, ClipboardList } from "lucide-react";
+import { useState } from "react";
+import { Link, useLoaderData } from "react-router";
 import OrderFilters from "../components/OrderFilters";
 import PageHeader from "../components/PageHeader";
 import { Card, CardContent, CardHeader, DataTable, EmptyState, StatusBadge, type DataTableColumn } from "../components/ui";
-import { sampleOrderRows } from "../data/sampleData";
 import type { OrderRow } from "../types";
 import { formatDateTime, formatDuration } from "../lib/format";
+import { ordersLoader } from "../routes/repairOrders";
 
-// TODO(team): loader — every repair order (open and closed) with its vehicle and customer,
-// filtered by ?q= and ?status=.
-const rows = sampleOrderRows;
 
 const columns: DataTableColumn<OrderRow>[] = [
-  { key: "number", header: "Order", cell: (r) => <Link to={`/repair-orders/${r.id}`} className="font-semibold hover:text-accent-text">{r.number}</Link> },
+  {
+    key: "number",
+    header: "Order",
+    cell: (r) => (
+      <Link to={`/repair-orders/${r.id}`} className="group inline-flex items-center gap-1 font-semibold whitespace-nowrap hover:text-accent-text">
+        {r.number}
+        <ArrowUpRight aria-hidden="true" className="size-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text" />
+      </Link>
+    ),
+  },
   { key: "vehicle", header: "Vehicle", cell: (r) => <div className="whitespace-nowrap"><p className="font-medium">{r.vehicle.plateNumber}</p><p className="text-xs text-ink-muted">{r.vehicle.brand} {r.vehicle.model}</p></div> },
   { key: "customer", header: "Customer", cell: (r) => r.customer.name },
   { key: "problem", header: "Problem", className: "max-w-64", cell: (r) => <span className="line-clamp-1 text-ink-muted">{r.problem}</span> },
@@ -22,11 +29,15 @@ const columns: DataTableColumn<OrderRow>[] = [
 ];
 
 export default function RepairOrdersPage() {
+  const { orders, query } = useLoaderData<typeof ordersLoader>();
+  const [status, setStatus] = useState("all");
+  const rows = status === "all" ? orders : orders.filter((o) => o.status === status);
+
   return (
     <>
       <PageHeader title="Repair Orders" description="Every repair order, open and closed. Each check-in opens a new one." />
       <Card>
-        <CardHeader><div className="flex-1"><OrderFilters showOpenOption={false} /></div></CardHeader>
+        <CardHeader><div className="flex-1"><OrderFilters query={query} status={status} onStatusChange={setStatus} /></div></CardHeader>
         <CardContent className="px-0 pb-3">
           <DataTable
             aria-label="Repair orders"

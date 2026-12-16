@@ -1,4 +1,4 @@
-import { CarFront, ClipboardList, LayoutDashboard, LogOut, PlusCircle, Users, type LucideIcon } from "lucide-react";
+import { CarFront, ClipboardList, LayoutDashboard, LogOut, PlusCircle, Users, X, type LucideIcon } from "lucide-react";
 import { Form, NavLink } from "react-router";
 import type { PublicUser } from "../../types";
 import { cn } from "../ui";
@@ -10,12 +10,26 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean; ownerOn
   { to: "/users", label: "Users", icon: Users, ownerOnly: true },
 ];
 
-type Props = { user: PublicUser };
+type Props = {
+  user: PublicUser;
+  /** On small screens the sidebar is a drawer; open shows it. Always shown from lg up. */
+  open: boolean;
+  onClose: () => void;
+};
 
-export default function Sidebar({ user }: Props) {
+export default function Sidebar({ user, open, onClose }: Props) {
   const items = NAV.filter((item) => !item.ownerOnly || user.role === "owner");
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface-raised p-5 lg:flex">
+    <>
+    {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden" />}
+    <aside
+      id="main-sidebar"
+      className={cn(
+        "h-screen w-64 shrink-0 flex-col border-r border-line bg-surface-raised p-5",
+        "lg:sticky lg:top-0 lg:flex",
+        open ? "fixed inset-y-0 left-0 z-50 flex shadow-soft" : "hidden",
+      )}
+    >
       <div className="mb-9 px-1">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-full bg-accent text-highlight shadow-glow">
@@ -25,6 +39,14 @@ export default function Sidebar({ user }: Props) {
             <p className="leading-tight font-bold tracking-tight">Los Santos <span className="text-accent-text">Customs</span></p>
             <p className="text-xs text-ink-muted">Garage · Repair tracking</p>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="ml-auto grid size-8 place-items-center rounded-md text-ink-muted hover:bg-surface-sunken hover:text-ink lg:hidden"
+          >
+            <X className="size-4" />
+          </button>
         </div>
       </div>
       <nav aria-label="Main" className="flex-1">
@@ -61,5 +83,6 @@ export default function Sidebar({ user }: Props) {
         </button>
       </Form>
     </aside>
+    </>
   );
 }

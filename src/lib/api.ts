@@ -120,6 +120,23 @@ export async function getOrderRows(): Promise<OrderRow[]> {
   return joinOrderRows(orders, vehicles, customers).sort(newestFirst);
 }
 
+/**
+ * Repair orders whose vehicle plate contains `query`, searched by json-server:
+ * GET /vehicles?plateNumber:contains=… then GET /repairOrders?vehicleId:in=…
+ * An empty query returns every order. Newest first.
+ */
+export async function searchOrderRowsByPlate(query: string): Promise<OrderRow[]> {
+  if (!query) return getOrderRows();
+  const vehicles = await get<Vehicle[]>(`/vehicles?${new URLSearchParams({ "plateNumber:contains": query })}`);
+  if (vehicles.length === 0) return [];
+  const ids = vehicles.map((v) => v.id).join(",");
+  const [orders, customers] = await Promise.all([
+    get<RepairOrder[]>(`/repairOrders?${new URLSearchParams({ "vehicleId:in": ids })}`),
+    getCustomers(),
+  ]);
+  return joinOrderRows(orders, vehicles, customers).sort(newestFirst);
+}
+
 /** One repair order with its vehicle, customer, steps (oldest first) and users; null when not found. */
 export async function getOrderDetail(id: string) {
   const order = await getOrNull<RepairOrder>(`/repairOrders/${encodeURIComponent(id)}`);

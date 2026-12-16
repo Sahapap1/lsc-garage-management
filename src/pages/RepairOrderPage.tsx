@@ -1,37 +1,61 @@
 import { Ban, Car, Phone } from "lucide-react";
-import { Link } from "react-router";
+import { useState } from "react";
+import { Link, useActionData, useFetcher, useLoaderData, useNavigation } from "react-router";
 import PageHeader from "../components/PageHeader";
 import RepairStepForm from "../components/repair/RepairStepForm";
 import RepairTimeline from "../components/repair/RepairTimeline";
-import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, StatusBadge, Textarea } from "../components/ui";
-import { sampleOrderDetail, sampleUsers } from "../data/sampleData";
+import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, ErrorMessage, StatusBadge, Textarea } from "../components/ui";
 import { formatDateTime, formatDuration, formatPhone } from "../lib/format";
-
-// TODO(team): loader — the repair order (by :id) with its vehicle, customer, steps and users.
-// TODO(team): action — save the next step (Received → Inspecting → Repairing → Completed →
-// Delivered) with its time and who did it; validate the time; the owner can cancel with a reason.
-const { order, vehicle, customer, steps } = sampleOrderDetail;
+import { lastRecordedTime } from "../lib/workflow";
+import type { RepairOrderActionData, repairOrderLoader } from "../routes/repairOrder";
 
 export default function RepairOrderPage() {
+  const { order, vehicle, customer, steps, users, currentUser, next } = useLoaderData<typeof repairOrderLoader>();
+  const stepResult = useActionData<RepairOrderActionData>();
+  const navigation = useNavigation();
+  const cancel = useFetcher<RepairOrderActionData>();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [reason, setReason] = useState("");
+
+  const canCancel = currentUser.role === "owner" && next !== null;
+  const cancelling = cancel.state !== "idle";
+  const cancelErrors = cancel.state === "idle" ? cancel.data : undefined;
+
+  const closeCancel = () => {
+    setCancelOpen(false);
+    setReason("");
+  };
+
   return (
     <>
       <PageHeader
         title={<span className="flex flex-wrap items-center gap-3">{order.number} <StatusBadge status={order.status} /></span>}
         description={<>Checked in {formatDateTime(order.receivedAt)} · in garage for {formatDuration(order.receivedAt, order.closedAt)}</>}
         actions={
-          // TODO(team): owner only, opens the ConfirmDialog below.
-          <Button variant="outline" className="border-danger text-danger hover:bg-danger-soft"><Ban /> Cancel order</Button>
+          canCancel && (
+            <Button variant="outline" className="border-danger text-danger hover:bg-danger-soft" onClick={() => setCancelOpen(true)}>
+              <Ban /> Cancel order
+            </Button>
+          )
         }
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
-          {/* TODO(team): show the step that comes next for this order's status. */}
-          <RepairStepForm label="Complete repair" description="Record the work that was done." timeLabel="Finished at" noteLabel="Work done" />
+          {next && (
+            <RepairStepForm
+              key={next.key}
+              step={next}
+              minTime={lastRecordedTime(order, steps)}
+              errors={stepResult?.intent === "step" ? stepResult.errors : undefined}
+              formError={stepResult?.intent === "step" ? stepResult.formError : undefined}
+              submitting={navigation.state === "submitting" && navigation.formData?.get("intent") === "step"}
+            />
+          )}
           <Card>
             <CardHeader><CardTitle>Repair timeline</CardTitle></CardHeader>
             <CardContent>
-              <RepairTimeline order={order} steps={steps} users={sampleUsers} />
+              <RepairTimeline order={order} steps={steps} users={users} />
             </CardContent>
           </Card>
         </div>
@@ -64,18 +88,28 @@ export default function RepairOrderPage() {
         </div>
       </div>
 
-      {/* TODO(team): open with state; on confirm, submit intent=cancel + reason to the action. */}
       <ConfirmDialog
-        open={false}
+        open={cancelOpen && next !== null}
         tone="danger"
         title={`Cancel ${order.number}?`}
         description="The repair order closes and the vehicle no longer counts as in the garage. This cannot be undone."
         confirmLabel="Cancel order"
         cancelLabel="Keep order"
-        onConfirm={() => {}}
-        onCancel={() => {}}
+        loading={cancelling}
+        onConfirm={() => cancel.submit({ intent: "cancel", reason }, { method: "post" })}
+        onCancel={closeCancel}
       >
-        <Textarea label="Reason" name="reason" rows={2} required />
+        {cancelErrors?.formError && <ErrorMessage title="Could not cancel" message={cancelErrors.formError} className="mb-4" />}
+        <Textarea
+          label="Reason"
+          name="reason"
+          rows={2}
+          maxLength={500}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          error={cancelErrors?.errors.reason}
+          required
+        />
       </ConfirmDialog>
     </>
   );

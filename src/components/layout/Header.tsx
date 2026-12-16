@@ -2,13 +2,25 @@ import { Menu } from "lucide-react";
 import type { User } from "../../types";
 import { Badge, Button } from "../ui";
 
-type Props = { user: Omit<User, "password"> };
+type Props = {
+  user: Omit<User, "password">;
+  menuOpen: boolean;
+  /** Opens the sidebar on small screens. */
+  onMenuClick: () => void;
+};
 
-export default function Header({ user }: Props) {
+export default function Header({ user, menuOpen, onMenuClick }: Props) {
   return (
     <header className="sticky top-0 z-30 mb-6 flex items-center gap-4 border-b border-line bg-surface/85 px-5 py-4 backdrop-blur lg:px-8">
-      {/* TODO(team): open the sidebar on small screens. */}
-      <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Open menu">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="lg:hidden"
+        aria-label="Open menu"
+        aria-controls="main-sidebar"
+        aria-expanded={menuOpen}
+        onClick={onMenuClick}
+      >
         <Menu />
       </Button>
       <div className="flex-1" />
